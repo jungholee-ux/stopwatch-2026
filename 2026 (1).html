@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 송년회 · 정확히 멈추기! 거대 QR</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#070C17',
+              900: '#0B1221',
+              850: '#0F182B',
+              800: '#121C33',
+              700: '#1D2C4D',
+              600: '#2A3E68',
+            },
+            gold: {
+              300: '#F7E59F',
+              400: '#F2D675',
+              500: '#D4AF37',
+              600: '#B59224',
+            },
+            warmwhite: '#F8F9FA',
+            coral: {
+              500: '#FF5A5F',
+              600: '#E03E44',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"Inter"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-top: #0B1221;
+      --bg-bottom: #121C33;
+      --gold: #D4AF37;
+      --gold-light: #F2D675;
+      --warm-white: #F8F9FA;
+      --qr-scale: 0.90;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0B1221;
+      color: #F8F9FA;
+      font-family: "Noto Sans KR", "Inter", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .bg-gala {
+      background:
+        radial-gradient(ellipse 75% 48% at 50% -8%, rgba(212, 175, 55, 0.16), transparent 62%),
+        radial-gradient(ellipse 55% 40% at 8% 92%, rgba(56, 98, 214, 0.13), transparent 60%),
+        radial-gradient(ellipse 50% 35% at 92% 85%, rgba(242, 214, 117, 0.08), transparent 60%),
+        linear-gradient(180deg, #0B1221 0%, #0E1629 52%, #121C33 100%);
+    }
+
+    .glass-card {
+      background: rgba(18, 28, 51, 0.80);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(242, 214, 117, 0.18);
+      box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.72);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    /* 거대 단일 QR 카드: min(74vw, 70vh) 기준으로 4K/모바일/16:9 모두 꽉 차게 */
+    #qr-card-frame {
+      width: calc(min(74vw, 70vh) * var(--qr-scale));
+      height: calc(min(74vw, 70vh) * var(--qr-scale));
+      min-width: 220px;
+      min-height: 220px;
+      max-width: 820px;
+      max-height: 820px;
+      background-color: #FFFFFF;
+      border-radius: 20px;
+      padding: 0;
+      box-shadow:
+        0 0 0 3px rgba(242, 214, 117, 0.45),
+        0 28px 80px -18px rgba(0, 0, 0, 0.78),
+        0 0 60px -12px rgba(212, 175, 55, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: width 0.18s ease, height 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    #qr-svg-host {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qr-svg-host svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    /* QR 전용 뷰 전체화면일 때 불필요한 크롬 최소화 */
+    .qr-view-root {
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 12px 16px;
+      gap: clamp(10px, 1.8vh, 20px);
+    }
+
+    /* 버튼 누름 효과 */
+    .game-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.08s ease, filter 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+    }
+    .game-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #F7E59F 0%, #E6C453 55%, #C9A028 100%);
+      color: #0B1221;
+      box-shadow: 0 12px 32px -8px rgba(242, 214, 117, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-stop {
+      background: linear-gradient(135deg, #FF7A7E 0%, #FF4D54 55%, #D92B32 100%);
+      color: #FFFFFF;
+      box-shadow: 0 14px 36px -8px rgba(255, 77, 84, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-stop:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-retry {
+      background: rgba(18, 28, 51, 0.92);
+      color: #F2D675;
+      border: 2px solid rgba(242, 214, 117, 0.72);
+    }
+    .btn-retry:hover:not(:disabled) { background: rgba(242, 214, 117, 0.14); }
+
+    @keyframes subtlePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(242, 214, 117, 0.32), inset 0 0 30px rgba(242, 214, 117, 0.06); }
+      50% { box-shadow: 0 0 0 12px rgba(242, 214, 117, 0), inset 0 0 42px rgba(242, 214, 117, 0.14); }
+    }
+    .pulse-ring-active { animation: subtlePulse 1s ease-in-out infinite; }
+
+    @keyframes blindGlow {
+      0%, 100% { opacity: 0.92; text-shadow: 0 0 18px rgba(242, 214, 117, 0.35); }
+      50% { opacity: 0.68; text-shadow: 0 0 8px rgba(242, 214, 117, 0.15); }
+    }
+    .blind-text { animation: blindGlow 1.1s ease-in-out infinite; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    /* 슬라이드 설정 드로어 */
+    #settings-drawer {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    #settings-drawer.drawer-closed {
+      transform: translateX(105%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(7, 12, 23, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(242, 214, 117, 0.35); border-radius: 9999px; }
+
+    /* 슬라이더 스타일 */
+    input[type="range"].gold-range {
+      accent-color: #D4AF37;
+    }
+
+    /* 네이티브 전체화면이 제한된 iframe/미리보기 환경용 대체 최대화 모드 */
+    body.pseudo-fullscreen #btn-open-game,
+    body.pseudo-fullscreen #btn-quick-png,
+    body.pseudo-fullscreen #btn-open-settings,
+    body.pseudo-fullscreen #qr-short-url-display {
+      display: none !important;
+    }
+    body.pseudo-fullscreen #qr-card-frame {
+      width: min(86vw, 82vh);
+      height: min(86vw, 82vh);
+      max-width: none;
+      max-height: none;
+    }
+  </style>
+</head>
+<body class="bg-gala antialiased">
+  <!-- 컨페티 파티클 캔버스 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ==================== VIEW 1: 거대 단일 QR 전용 뷰 (기본 화면) ==================== -->
+  <section id="view-qr" class="qr-view-root">
+    <!-- 우측 상단 미니멀 플로팅 컨트롤 (평소에는 눈에 덜 띄게, 호버 시 선명) -->
+    <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-30 flex items-center gap-1.5 opacity-60 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
+      <button id="btn-open-game" type="button" class="game-btn px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-navy-800/85 border border-gold-400/25 text-warmwhite/90 hover:text-gold-300 backdrop-blur-md">
+        게임 / 순위표
+      </button>
+      <button id="btn-quick-png" type="button" class="game-btn hidden sm:inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-navy-800/85 border border-gold-400/25 text-warmwhite/90 hover:text-gold-300 backdrop-blur-md" title="고화질 PNG 저장">
+        <span>PNG 저장</span>
+      </button>
+      <button id="btn-open-settings" type="button" class="game-btn px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-navy-800/85 border border-gold-400/35 text-gold-300 hover:bg-navy-700/90 backdrop-blur-md">
+        QR 설정
+      </button>
+      <button id="btn-fullscreen" type="button" class="game-btn px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-navy-800/85 border border-gold-400/35 text-gold-300 hover:bg-navy-700/90 backdrop-blur-md" title="전체화면 (F)">
+        <span id="fullscreen-label">전체화면</span>
+      </button>
+    </div>
+
+    <!-- 상단: 간결한 한 줄 제목 -->
+    <h1 id="qr-title-display" class="text-center font-black tracking-tight text-warmwhite leading-tight px-4 select-none" style="font-size: clamp(1.25rem, 3.2vw, 2.5rem); text-shadow: 0 4px 24px rgba(0,0,0,0.6);">
+      2026 송년회 · 정확히 멈추기!
+    </h1>
+
+    <!-- 정중앙: 단 하나의 초대형 고대비 QR 카드 (순백 정사각형 + 넉넉한 Quiet Zone) -->
+    <div id="qr-card-frame" aria-label="스톱워치 게임 접속 QR 코드">
+      <div id="qr-svg-host"></div>
+    </div>
+
+    <!-- 하단: 멀리서도 잘 보이는 짧은 안내 배지 + 현재 주소 -->
+    <div class="flex flex-col items-center gap-1.5 text-center px-3 max-w-full">
+      <div id="qr-badge-display" class="inline-flex items-center gap-2 px-4 sm:px-5 py-1.5 rounded-full bg-gold-500/20 border border-gold-400/55 text-gold-300 font-black tracking-wide shadow-lg" style="font-size: clamp(0.8rem, 1.8vw, 1.15rem);">
+        와이파이 OFF · LTE/5G로 스캔
+      </div>
+      <p id="qr-short-url-display" class="text-[11px] sm:text-xs font-mono text-warmwhite/60 truncate max-w-[90vw] select-all">
+        https://example.com/stopwatch
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== QR 설정 슬라이드 드로어 (기본 닫힘) ==================== -->
+  <div id="settings-backdrop" class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-xs"></div>
+  <aside id="settings-drawer" class="drawer-closed fixed top-0 right-0 z-50 h-full w-full max-w-md bg-navy-900/98 border-l border-gold-400/25 shadow-2xl flex flex-col">
+    <!-- 드로어 헤더 -->
+    <div class="px-5 py-4 border-b border-gold-400/20 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-bold tracking-widest text-gold-300 uppercase">QR SETTINGS</p>
+        <h2 class="text-lg font-black text-warmwhite">거대 QR 설정 & 저장</h2>
+      </div>
+      <button id="btn-close-settings" type="button" class="game-btn w-9 h-9 rounded-xl bg-navy-800 border border-gold-400/30 text-warmwhite hover:text-gold-300 font-bold text-sm" aria-label="설정 닫기">
+        ✕
+      </button>
+    </div>
+
+    <!-- 드로어 본문 -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <!-- URL 입력 -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label for="cfg-url" class="text-xs font-bold text-gold-300">QR에 넣을 게임 주소 (URL)</label>
+          <button id="btn-fill-current-url" type="button" class="text-[11px] font-bold text-warmwhite/75 hover:text-gold-300 underline underline-offset-2">
+            현재 주소 채우기
+          </button>
+        </div>
+        <input id="cfg-url" type="url" placeholder="https://your-game-url.com" class="w-full rounded-xl bg-navy-950/90 border border-gold-400/35 px-3.5 py-2.5 text-sm font-mono text-warmwhite focus:outline-none focus:border-gold-400" />
+        <p id="cfg-url-hint" class="text-[11px] text-gold-300/85 leading-relaxed">
+          실제 배포한 HTTPS 게임 주소를 입력하면 스캔 시 게임으로 바로 열리는 QR이 생성됩니다.
+        </p>
+
+        <!-- 게임 직행 연동 옵션 -->
+        <div class="rounded-xl bg-navy-950/75 border border-gold-400/20 p-3 space-y-2">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input id="cfg-auto-game-link" type="checkbox" checked class="w-4 h-4 rounded accent-gold-400 cursor-pointer" />
+            <span class="text-xs font-bold text-warmwhite/95">스캔 시 게임 화면으로 바로 이동 (<code class="text-gold-300 font-mono">?play=1</code>)</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer select-none pl-0.5">
+            <input id="cfg-sync-game-opts" type="checkbox" class="w-4 h-4 rounded accent-gold-400 cursor-pointer" />
+            <span class="text-[11px] font-medium text-warmwhite/75">현재 설정한 목표 시간·모드도 링크에 함께 포함</span>
+          </label>
+        </div>
+
+        <!-- 실제 QR에 인코딩되는 최종 연결 주소 미리보기 및 테스트 -->
+        <div class="rounded-xl bg-navy-950/90 border border-navy-700 p-3 space-y-2">
+          <p class="text-[10px] font-bold tracking-wider text-warmwhite/55 uppercase">실제 QR 연결 주소</p>
+          <p id="cfg-resolved-url" class="text-[11px] font-mono text-gold-300 break-all select-all leading-snug">
+            https://example.com/stopwatch?play=1
+          </p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btn-copy-qr-url" type="button" class="game-btn py-2 px-3 rounded-lg text-[11px] font-bold bg-navy-800 border border-gold-400/30 text-warmwhite hover:text-gold-300">
+              연결 주소 복사
+            </button>
+            <button id="btn-test-game-link" type="button" class="game-btn py-2 px-3 rounded-lg text-[11px] font-bold bg-gold-500/20 border border-gold-400/45 text-gold-300 hover:bg-gold-500/30">
+              연결 화면 테스트
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 제목 & 하단 안내 문구 -->
+      <div class="space-y-3">
+        <div>
+          <label for="cfg-title" class="block text-xs font-bold text-gold-300 mb-1.5">상단 제목</label>
+          <input id="cfg-title" type="text" maxlength="40" class="w-full rounded-xl bg-navy-950/90 border border-gold-400/30 px-3.5 py-2.5 text-sm font-bold text-warmwhite focus:outline-none focus:border-gold-400" />
+        </div>
+        <div>
+          <label for="cfg-badge" class="block text-xs font-bold text-gold-300 mb-1.5">하단 안내 문구</label>
+          <input id="cfg-badge" type="text" maxlength="40" class="w-full rounded-xl bg-navy-950/90 border border-gold-400/30 px-3.5 py-2.5 text-sm font-bold text-warmwhite focus:outline-none focus:border-gold-400" />
+        </div>
+      </div>
+
+      <!-- QR 크기 슬라이더 -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-gold-300">QR 크기 조절</span>
+          <span id="cfg-size-label" class="text-warmwhite tabular-nums">90%</span>
+        </div>
+        <input id="cfg-size" type="range" min="50" max="100" step="1" value="90" class="w-full gold-range cursor-pointer" />
+      </div>
+
+      <!-- 여백 (Quiet Zone) & 오류정정 레벨 -->
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="cfg-margin" class="block text-xs font-bold text-gold-300 mb-1.5">흰색 여백 (모듈)</label>
+          <select id="cfg-margin" class="w-full rounded-xl bg-navy-950/90 border border-gold-400/30 px-3 py-2 text-xs sm:text-sm font-bold text-warmwhite focus:outline-none focus:border-gold-400">
+            <option value="2">2 (좁게)</option>
+            <option value="4" selected>4 (표준 권장)</option>
+            <option value="6">6 (넉넉하게)</option>
+          </select>
+        </div>
+        <div>
+          <label for="cfg-ecc" class="block text-xs font-bold text-gold-300 mb-1.5">오류정정 레벨</label>
+          <select id="cfg-ecc" class="w-full rounded-xl bg-navy-950/90 border border-gold-400/30 px-3 py-2 text-xs sm:text-sm font-bold text-warmwhite focus:outline-none focus:border-gold-400">
+            <option value="L">L (7% 복원)</option>
+            <option value="M" selected>M (15% 권장)</option>
+            <option value="Q">Q (25% 복원)</option>
+            <option value="H">H (30% 최고)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 고화질 다운로드 버튼 -->
+      <div class="pt-2 border-t border-gold-400/15 space-y-2.5">
+        <p class="text-xs font-bold text-gold-300">인쇄 · PPT · 현수막용 고화질 저장</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-download-png" type="button" class="game-btn btn-gold py-3 rounded-xl text-xs sm:text-sm font-black">
+            PNG 저장 (2400px)
+          </button>
+          <button id="btn-download-svg" type="button" class="game-btn py-3 rounded-xl text-xs sm:text-sm font-black bg-navy-800 border border-gold-400/45 text-gold-300 hover:bg-navy-700">
+            SVG 벡터 저장
+          </button>
+        </div>
+        <p class="text-[11px] text-warmwhite/50">
+          외부 인터넷 없이도 내장 표준 QR 인코더로 즉시 생성됩니다. 단축키: <kbd class="px-1.5 py-0.5 rounded bg-navy-800 border border-gold-400/25 text-gold-300 font-mono">F</kbd> 전체화면 · <kbd class="px-1.5 py-0.5 rounded bg-navy-800 border border-gold-400/25 text-gold-300 font-mono">Esc</kbd> 닫기
+        </p>
+      </div>
+    </div>
+
+    <!-- 드로어 하단 보조 탭 이동 -->
+    <div class="p-4 border-t border-gold-400/20 bg-navy-950/70 grid grid-cols-2 gap-2">
+      <button id="btn-drawer-to-game" type="button" class="game-btn py-2.5 rounded-xl text-xs font-bold bg-navy-800 border border-gold-400/30 text-warmwhite hover:text-gold-300">
+        게임하기 열기
+      </button>
+      <button id="btn-drawer-to-ranking" type="button" class="game-btn py-2.5 rounded-xl text-xs font-bold bg-navy-800 border border-gold-400/30 text-warmwhite hover:text-gold-300">
+        순위표 열기
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== VIEW 2: 보조 앱 뷰 (게임하기 / 순위표) ==================== -->
+  <section id="view-app" class="hidden min-h-screen flex flex-col">
+    <!-- 상단 헤더 -->
+    <header class="sticky top-0 z-30 border-b border-gold-400/15 bg-navy-950/90 backdrop-blur-md">
+      <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-300 via-gold-500 to-gold-600 flex items-center justify-center shadow-lg shrink-0">
+              <svg class="w-5 h-5 text-navy-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <circle cx="12" cy="13" r="8"></circle>
+                <path d="M12 9v4l2.5 2.5"></path>
+                <path d="M9 2h6"></path>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold tracking-[0.18em] text-gold-300 uppercase leading-none">2026 YEAR-END PARTY</p>
+              <h1 class="text-base sm:text-lg font-black text-warmwhite truncate leading-tight">정확히 멈추기! 스톱워치</h1>
+            </div>
+          </div>
+
+          <button id="sound-toggle-mobile" type="button" class="sm:hidden game-btn px-3 py-1.5 rounded-full text-xs font-bold border border-gold-400/35 bg-navy-800/90 text-gold-300 flex items-center gap-1 shrink-0">
+            <span id="sound-icon-mobile">🔊</span>
+            <span id="sound-label-mobile">ON</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <nav class="flex items-center gap-1 p-1 rounded-2xl bg-navy-900/90 border border-gold-400/20 w-full sm:w-auto" role="tablist">
+            <button type="button" id="btn-back-to-qr" class="flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-gold-300 hover:bg-navy-800 transition-all">
+              거대 QR
+            </button>
+            <button type="button" data-tab="game" class="tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gold-400 text-navy-950 shadow">
+              게임하기
+            </button>
+            <button type="button" data-tab="ranking" class="tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-warmwhite/80 hover:text-gold-300">
+              순위표 <span id="nav-record-count" class="ml-1 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] rounded-full bg-navy-700 text-gold-300 tabular-nums">0</span>
+            </button>
+          </nav>
+
+          <button id="sound-toggle-desktop" type="button" class="hidden sm:flex game-btn px-3 py-2 rounded-xl text-xs font-bold border border-gold-400/35 bg-navy-800/90 text-gold-300 items-center gap-1.5 shrink-0">
+            <span id="sound-icon-desktop">🔊</span>
+            <span id="sound-label-desktop">소리 ON</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4">
+      <!-- ==================== TAB: 게임하기 ==================== -->
+      <div id="tab-game" class="tab-panel fade-in flex flex-col gap-4">
+        <!-- 참가 정보 -->
+        <div class="glass-card rounded-2xl p-3.5 sm:p-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-4">
+              <label for="player-table" class="block text-xs font-bold text-gold-300 mb-1.5">테이블 번호</label>
+              <select id="player-table" class="w-full rounded-xl bg-navy-950/80 border border-gold-400/30 px-3 py-2.5 text-sm font-bold text-warmwhite focus:outline-none focus:border-gold-400"></select>
+            </div>
+            <div class="sm:col-span-5">
+              <label for="player-name" class="block text-xs font-bold text-gold-300 mb-1.5">이름 / 닉네임</label>
+              <input id="player-name" type="text" maxlength="16" placeholder="예: 홍길동 (비워두면 게스트)" class="w-full rounded-xl bg-navy-950/80 border border-gold-400/30 px-3.5 py-2.5 text-sm font-bold text-warmwhite placeholder-warmwhite/35 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div class="sm:col-span-3 flex items-center justify-between sm:justify-end h-[42px]">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="save-record-toggle" type="checkbox" checked class="w-5 h-5 rounded accent-gold-400 cursor-pointer" />
+                <span class="text-xs sm:text-sm font-bold text-warmwhite/90">순위표에 저장</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 게임 설정 패널 -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <button id="toggle-game-settings-btn" type="button" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-navy-800/40 transition">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-black tracking-wider uppercase px-2 py-0.5 rounded-full bg-gold-400/20 text-gold-300 border border-gold-400/30">설정</span>
+              <span id="settings-summary" class="text-xs sm:text-sm font-bold text-warmwhite/90">목표 10.00초 · 블라인드 (3.0초 후 숨김)</span>
+            </div>
+            <span id="settings-chevron" class="text-gold-300 text-xs font-bold">열기 ▼</span>
+          </button>
+
+          <div id="game-settings-body" class="hidden border-t border-gold-400/15 p-4 space-y-4">
+            <div>
+              <p class="text-xs font-bold text-gold-300 mb-2">목표 시간 선택</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" data-target="10.00" class="preset-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-gold-400 border-gold-300 text-navy-950 shadow">
+                  10.00초 <span class="block text-[10px] font-bold opacity-80">기본 모드</span>
+                </button>
+                <button type="button" data-target="7.77" class="preset-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-navy-950/70 border-navy-600 text-warmwhite/90 hover:border-gold-400/60">
+                  7.77초 <span class="block text-[10px] font-medium opacity-75">행운 미션</span>
+                </button>
+                <button type="button" data-target="12.18" class="preset-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-navy-950/70 border-navy-600 text-warmwhite/90 hover:border-gold-400/60">
+                  12.18초 <span class="block text-[10px] font-medium opacity-75">송년회 스페셜</span>
+                </button>
+                <div class="flex items-center gap-1.5 bg-navy-950/70 border border-navy-600 rounded-xl px-2.5 py-1.5">
+                  <input id="custom-target-input" type="number" min="1" max="60" step="0.01" placeholder="직접입력" class="w-full bg-transparent text-xs sm:text-sm font-bold text-warmwhite text-center focus:outline-none tabular-nums" />
+                  <span class="text-xs text-gold-300 font-bold shrink-0">초</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <p class="text-xs font-bold text-gold-300 mb-2">난이도 모드</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-mode="blind" class="mode-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-gold-400 border-gold-300 text-navy-950 shadow">
+                    블라인드 (3초 숨김)
+                  </button>
+                  <button type="button" data-mode="normal" class="mode-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-navy-950/70 border-navy-600 text-warmwhite/90 hover:border-gold-400/60">
+                    일반 (숫자 표시)
+                  </button>
+                </div>
+              </div>
+              <div id="blind-options-wrap" class="flex items-center">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input id="pulse-ring-toggle" type="checkbox" class="w-4 h-4 rounded accent-gold-400" />
+                  <span class="text-xs sm:text-sm text-warmwhite/85">블라인드 중 미세한 리듬 링 표시</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 타이머 스테이지 -->
+        <div class="glass-card rounded-3xl p-5 sm:p-8 flex flex-col items-center justify-center text-center">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy-950/80 border border-gold-400/40 mb-4">
+            <span class="text-xs font-bold text-warmwhite/75">목표 시간</span>
+            <span id="display-target-time" class="text-base sm:text-lg font-black text-gold-300 tabular-nums">10.00초</span>
+            <span id="display-mode-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gold-400/20 text-gold-300">블라인드</span>
+          </div>
+
+          <div id="timer-ring" class="w-full max-w-xl rounded-3xl bg-navy-950/90 border-2 border-gold-400/25 py-8 sm:py-12 px-4 mb-5 transition-all">
+            <div id="timer-display" class="font-mono font-black tabular-nums tracking-tight leading-none text-warmwhite select-none" style="font-size: clamp(3.6rem, 15vw, 7.2rem);">
+              0.00
+            </div>
+            <p id="timer-status-text" class="mt-3 text-xs sm:text-sm font-bold text-gold-300/90">
+              버튼을 누르거나 스페이스바로 시작하세요!
+            </p>
+          </div>
+
+          <button id="main-action-btn" type="button" class="game-btn btn-gold w-full max-w-md py-5 sm:py-6 rounded-2xl text-2xl sm:text-3xl font-black tracking-wide cursor-pointer">
+            시작하기
+          </button>
+
+          <!-- 결과 카드 -->
+          <div id="result-card" class="hidden w-full max-w-xl mt-6 rounded-2xl bg-navy-900/95 border-2 border-gold-400/45 p-4 sm:p-6 text-center fade-in">
+            <div id="result-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-black bg-gold-400 text-navy-950 mb-2">결과</div>
+            <h2 id="result-message" class="text-xl sm:text-2xl font-black text-warmwhite mb-4">대단해요!</h2>
+            <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+              <div class="rounded-xl bg-navy-950/85 border border-navy-700 p-2.5 sm:p-3">
+                <p class="text-[11px] font-bold text-warmwhite/60">목표 시간</p>
+                <p id="res-target" class="text-base sm:text-xl font-black text-gold-300 tabular-nums mt-0.5">10.00초</p>
+              </div>
+              <div class="rounded-xl bg-navy-950/85 border border-navy-700 p-2.5 sm:p-3">
+                <p class="text-[11px] font-bold text-warmwhite/60">멈춘 시간</p>
+                <p id="res-actual" class="text-base sm:text-xl font-black text-warmwhite tabular-nums mt-0.5">10.02초</p>
+              </div>
+              <div class="rounded-xl bg-navy-950/85 border border-gold-400/40 p-2.5 sm:p-3">
+                <p class="text-[11px] font-bold text-gold-300/80">오차</p>
+                <p id="res-diff" class="text-base sm:text-xl font-black text-gold-300 tabular-nums mt-0.5">+0.02초</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs sm:text-sm text-warmwhite/80 mb-2">
+              <span>정밀 오차: <strong id="res-ms" class="text-gold-300 tabular-nums">20 ms</strong></span>
+              <span class="text-navy-600">|</span>
+              <span>현재 순위: <strong id="res-rank" class="text-gold-300 tabular-nums">1위</strong></span>
+            </div>
+            <p id="res-save-notice" class="text-[11px] text-warmwhite/55">순위표에 자동 저장되었습니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB: 순위표 ==================== -->
+      <div id="tab-ranking" class="tab-panel hidden fade-in flex flex-col gap-4">
+        <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-400/15 border border-gold-400/35 text-[11px] font-bold text-gold-300 mb-1">
+              현재 기기 저장 기준
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-warmwhite">실시간 TOP 랭킹 & 테이블 현황</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="load-sample-btn" type="button" class="game-btn px-3 py-2 rounded-xl text-xs font-bold bg-navy-800 border border-gold-400/35 text-gold-300 hover:bg-navy-700">샘플 추가</button>
+            <button id="export-csv-btn" type="button" class="game-btn px-3 py-2 rounded-xl text-xs font-bold bg-navy-800 border border-gold-400/35 text-warmwhite hover:bg-navy-700">CSV 다운로드</button>
+            <button id="clear-all-btn" type="button" class="game-btn px-3 py-2 rounded-xl text-xs font-bold bg-coral-600/20 border border-coral-500/45 text-coral-500 hover:bg-coral-600/30">초기화</button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            <button type="button" data-filter="all" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-gold-400 text-navy-950">전체</button>
+            <button type="button" data-filter="10.00" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-navy-950/70 text-warmwhite/80 border border-navy-600">10.00초</button>
+            <button type="button" data-filter="7.77" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-navy-950/70 text-warmwhite/80 border border-navy-600">7.77초</button>
+            <button type="button" data-filter="12.18" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-navy-950/70 text-warmwhite/80 border border-navy-600">12.18초</button>
+          </div>
+          <input id="ranking-search" type="text" placeholder="이름 또는 테이블 검색..." class="w-full sm:w-56 rounded-xl bg-navy-950/80 border border-gold-400/25 px-3 py-1.5 text-xs sm:text-sm text-warmwhite placeholder-warmwhite/40 focus:outline-none focus:border-gold-400" />
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[540px]">
+              <thead>
+                <tr class="bg-navy-950/80 border-b border-gold-400/20 text-[11px] font-bold text-gold-300 uppercase tracking-wider">
+                  <th class="py-3 px-3 text-center w-16">순위</th>
+                  <th class="py-3 px-3">테이블</th>
+                  <th class="py-3 px-3">참가자</th>
+                  <th class="py-3 px-3 text-right">목표</th>
+                  <th class="py-3 px-3 text-right">기록</th>
+                  <th class="py-3 px-3 text-right">오차 (ms)</th>
+                  <th class="py-3 px-3 text-center">모드</th>
+                  <th class="py-3 px-3 text-center w-12">삭제</th>
+                </tr>
+              </thead>
+              <tbody id="ranking-tbody" class="divide-y divide-navy-700/60 text-sm"></tbody>
+            </table>
+          </div>
+          <div id="ranking-empty" class="hidden py-12 px-4 text-center">
+            <p class="text-sm sm:text-base font-bold text-warmwhite/90">아직 등록된 기록이 없습니다.</p>
+            <p class="text-xs text-warmwhite/55 mt-1">게임을 플레이하거나 '샘플 추가'를 눌러보세요.</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <h3 class="text-sm sm:text-base font-black text-gold-300 mb-3">테이블별 최고 기록 (1번 ~ 15번)</h3>
+          <div id="table-best-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5"></div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- 커스텀 확인 모달 -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-60 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4" style="z-index: 70;">
+    <div class="glass-card rounded-2xl max-w-sm w-full p-5 text-center border border-gold-400/35 fade-in">
+      <h3 id="confirm-title" class="text-lg font-black text-warmwhite mb-2">확인</h3>
+      <p id="confirm-message" class="text-sm text-warmwhite/80 mb-5">정말 진행하시겠습니까?</p>
+      <div class="flex items-center gap-2.5">
+        <button id="confirm-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-navy-800 text-warmwhite/90 border border-navy-600">취소</button>
+        <button id="confirm-ok-btn" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-coral-500 text-white">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-navy-900 border border-gold-400/50 text-gold-300 text-xs sm:text-sm font-bold shadow-2xl whitespace-nowrap" style="z-index: 75;"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+       *  내장 표준 QR 코드 인코더 (Pure JS, 외부 CDN 의존성 0%)
+       *  - ISO/IEC 18004 표준 규격: Byte mode, UTF-8, Reed-Solomon ECC,
+       *    Version 1~10 자동 선택, L/M/Q/H 오류정정, 8개 Mask 최적 선택
+       * ========================================================================= */
+      const QREncoder = (function () {
+        // GF(256) 로그/지수 테이블 (원시 다항식 0x11d)
+        const EXP = new Array(256);
+        const LOG = new Array(256);
+        for (let i = 0; i < 8; i++) EXP[i] = 1 << i;
+        for (let i = 8; i < 256; i++) EXP[i] = EXP[i - 4] ^ EXP[i - 5] ^ EXP[i - 6] ^ EXP[i - 8];
+        for (let i = 0; i < 255; i++) LOG[EXP[i]] = i;
+
+        function gexp(n) {
+          while (n < 0) n += 255;
+          while (n >= 256) n -= 255;
+          return EXP[n];
+        }
+        function glog(n) {
+          if (n < 1) throw new Error('glog error');
+          return LOG[n];
+        }
+        function polyMul(p1, p2) {
+          const out = new Array(p1.length + p2.length - 1).fill(0);
+          for (let i = 0; i < p1.length; i++) {
+            for (let j = 0; j < p2.length; j++) {
+              out[i + j] ^= gexp(glog(p1[i]) + glog(p2[j]));
+            }
+          }
+          return out;
+        }
+        function polyMod(num, gen) {
+          let res = num.slice();
+          while (res.length >= gen.length) {
+            const lead = res[0];
+            if (lead !== 0) {
+              const factor = glog(lead);
+              for (let i = 0; i < gen.length; i++) {
+                res[i] ^= gexp(glog(gen[i]) + factor);
+              }
+            }
+            res.shift();
+          }
+          return res;
+        }
+        function generatorPoly(ecLen) {
+          let g = [1];
+          for (let i = 0; i < ecLen; i++) g = polyMul(g, [1, gexp(i)]);
+          return g;
+        }
+
+        // 버전 1~10 ECC 블록 테이블: [totalDataCodewords, ecPerBlock, numBlocksGroup1, dataPerBlock1, numBlocksGroup2, dataPerBlock2]
+        const ECC_LEVEL_BITS = { L: 1, M: 0, Q: 3, H: 2 };
+        const RS_TABLE = {
+          1: { L: [1, 26, 19], M: [1, 26, 16], Q: [1, 26, 13], H: [1, 26, 9] },
+          2: { L: [1, 44, 34], M: [1, 44, 28], Q: [1, 44, 22], H: [1, 44, 16] },
+          3: { L: [1, 70, 55], M: [1, 70, 44], Q: [2, 35, 17], H: [2, 35, 13] },
+          4: { L: [1, 100, 80], M: [2, 50, 32], Q: [2, 50, 24], H: [4, 25, 9] },
+          5: { L: [1, 134, 108], M: [2, 67, 43], Q: [2, 33, 15, 2, 34, 16], H: [2, 33, 11, 2, 34, 12] },
+          6: { L: [2, 86, 68], M: [4, 43, 27], Q: [4, 43, 19], H: [4, 43, 15] },
+          7: { L: [2, 98, 78], M: [4, 49, 31], Q: [2, 32, 14, 4, 33, 15], H: [4, 39, 13, 1, 40, 14] },
+          8: { L: [2, 121, 97], M: [2, 60, 38, 2, 61, 39], Q: [4, 40, 18, 2, 41, 19], H: [4, 40, 14, 2, 41, 15] },
+          9: { L: [2, 146, 116], M: [3, 58, 36, 2, 59, 37], Q: [4, 36, 16, 4, 37, 17], H: [4, 36, 12, 4, 37, 13] },
+          10: { L: [2, 86, 68, 2, 87, 69], M: [4, 69, 43, 1, 70, 44], Q: [6, 43, 19, 2, 44, 20], H: [6, 43, 15, 2, 44, 16] }
+        };
+
+        const ALIGN_POS = [
+          [],
+          [6, 18],
+          [6, 22],
+          [6, 26],
+          [6, 30],
+          [6, 34],
+          [6, 22, 38],
+          [6, 24, 42],
+          [6, 26, 46],
+          [6, 28, 50]
+        ];
+
+        function expandBlocks(spec) {
+          const blocks = [];
+          for (let i = 0; i < spec.length; i += 3) {
+            const count = spec[i], total = spec[i + 1], data = spec[i + 2];
+            for (let j = 0; j < count; j++) blocks.push({ total, data });
+          }
+          return blocks;
+        }
+
+        function utf8Bytes(str) {
+          if (typeof TextEncoder !== 'undefined') return Array.from(new TextEncoder().encode(str));
+          const utf8 = unescape(encodeURIComponent(str));
+          return Array.from(utf8, (c) => c.charCodeAt(0));
+        }
+
+        function bchDigit(data) {
+          let d = 0;
+          while (data !== 0) { d++; data >>>= 1; }
+          return d;
+        }
+        function formatBits(eccLevel, maskPattern) {
+          const G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | 1;
+          const G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+          const data = (ECC_LEVEL_BITS[eccLevel] << 3) | maskPattern;
+          let d = data << 10;
+          while (bchDigit(d) - bchDigit(G15) >= 0) d ^= G15 << (bchDigit(d) - bchDigit(G15));
+          return ((data << 10) | d) ^ G15_MASK;
+        }
+        function versionBits(version) {
+          const G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | 1;
+          let d = version << 12;
+          while (bchDigit(d) - bchDigit(G18) >= 0) d ^= G18 << (bchDigit(d) - bchDigit(G18));
+          return (version << 12) | d;
+        }
+
+        function getMaskFn(pattern) {
+          switch (pattern) {
+            case 0: return (r, c) => (r + c) % 2 === 0;
+            case 1: return (r) => r % 2 === 0;
+            case 2: return (r, c) => c % 3 === 0;
+            case 3: return (r, c) => (r + c) % 3 === 0;
+            case 4: return (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+            case 5: return (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0;
+            case 6: return (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+            case 7: return (r, c) => (((r * c) % 3) + ((r + c) % 2)) % 2 === 0;
+          }
+        }
+
+        function selectVersion(byteLen, eccLevel) {
+          for (let v = 1; v <= 10; v++) {
+            const blocks = expandBlocks(RS_TABLE[v][eccLevel]);
+            const dataCapBytes = blocks.reduce((s, b) => s + b.data, 0);
+            const lenBits = v < 10 ? 8 : 16;
+            const totalBitsNeeded = 4 + lenBits + byteLen * 8;
+            if (totalBitsNeeded <= dataCapBytes * 8) return v;
+          }
+          return 10;
+        }
+
+        function buildCodewords(bytes, version, eccLevel) {
+          const blocks = expandBlocks(RS_TABLE[version][eccLevel]);
+          const totalDataBytes = blocks.reduce((s, b) => s + b.data, 0);
+
+          const bits = [];
+          function pushBits(val, len) {
+            for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+          }
+
+          // Byte mode indicator (0100)
+          pushBits(4, 4);
+          pushBits(bytes.length, version < 10 ? 8 : 16);
+          for (const b of bytes) pushBits(b, 8);
+
+          // Terminator
+          const maxBits = totalDataBytes * 8;
+          const termLen = Math.min(4, maxBits - bits.length);
+          pushBits(0, termLen);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const dataBytes = [];
+          for (let i = 0; i < bits.length; i += 8) {
+            let val = 0;
+            for (let j = 0; j < 8; j++) val = (val << 1) | bits[i + j];
+            dataBytes.push(val);
+          }
+          const pads = [0xec, 0x11];
+          let padIdx = 0;
+          while (dataBytes.length < totalDataBytes) {
+            dataBytes.push(pads[padIdx % 2]);
+            padIdx++;
+          }
+
+          // Split & RS ECC
+          let offset = 0;
+          const dataBlocks = [];
+          const ecBlocks = [];
+          let maxDataLen = 0;
+          let maxEcLen = 0;
+          for (const blk of blocks) {
+            const dSlice = dataBytes.slice(offset, offset + blk.data);
+            offset += blk.data;
+            const ecLen = blk.total - blk.data;
+            const padded = dSlice.concat(new Array(ecLen).fill(0));
+            const ec = polyMod(padded, generatorPoly(ecLen));
+            dataBlocks.push(dSlice);
+            ecBlocks.push(ec);
+            if (dSlice.length > maxDataLen) maxDataLen = dSlice.length;
+            if (ec.length > maxEcLen) maxEcLen = ec.length;
+          }
+
+          const finalData = [];
+          for (let i = 0; i < maxDataLen; i++) {
+            for (let b = 0; b < dataBlocks.length; b++) {
+              if (i < dataBlocks[b].length) finalData.push(dataBlocks[b][i]);
+            }
+          }
+          for (let i = 0; i < maxEcLen; i++) {
+            for (let b = 0; b < ecBlocks.length; b++) {
+              if (i < ecBlocks[b].length) finalData.push(ecBlocks[b][i]);
+            }
+          }
+          return finalData;
+        }
+
+        function createMatrix(version, codewords, eccLevel, maskPattern) {
+          const size = version * 4 + 17;
+          const mat = Array.from({ length: size }, () => new Array(size).fill(null));
+
+          function setFinder(row, col) {
+            for (let r = -1; r <= 7; r++) {
+              for (let c = -1; c <= 7; c++) {
+                const rr = row + r, cc = col + c;
+                if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+                const isDark =
+                  (r >= 0 && r <= 6 && (c === 0 || c === 6)) ||
+                  (c >= 0 && c <= 6 && (r === 0 || r === 6)) ||
+                  (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+                mat[rr][cc] = isDark;
+              }
+            }
+          }
+
+          setFinder(0, 0);
+          setFinder(size - 7, 0);
+          setFinder(0, size - 7);
+
+          // Alignment patterns
+          const pos = ALIGN_POS[version - 1];
+          for (let i = 0; i < pos.length; i++) {
+            for (let j = 0; j < pos.length; j++) {
+              const r = pos[i], c = pos[j];
+              if (mat[r][c] !== null) continue;
+              for (let dr = -2; dr <= 2; dr++) {
+                for (let dc = -2; dc <= 2; dc++) {
+                  mat[r + dr][c + dc] =
+                    dr === -2 || dr === 2 || dc === -2 || dc === 2 || (dr === 0 && dc === 0);
+                }
+              }
+            }
+          }
+
+          // Timing patterns
+          for (let i = 8; i < size - 8; i++) {
+            if (mat[i][6] === null) mat[i][6] = i % 2 === 0;
+            if (mat[6][i] === null) mat[6][i] = i % 2 === 0;
+          }
+
+          // Reserve format info & dark module
+          const fBits = formatBits(eccLevel, maskPattern);
+          for (let i = 0; i < 15; i++) {
+            const bit = ((fBits >>> i) & 1) === 1;
+            if (i < 6) mat[i][8] = bit;
+            else if (i < 8) mat[i + 1][8] = bit;
+            else mat[size - 15 + i][8] = bit;
+
+            if (i < 8) mat[8][size - i - 1] = bit;
+            else if (i < 9) mat[8][15 - i - 1 + 1] = bit;
+            else mat[8][15 - i - 1] = bit;
+          }
+          mat[size - 8][8] = true;
+
+          // Version info (version >= 7)
+          if (version >= 7) {
+            const vBits = versionBits(version);
+            for (let i = 0; i < 18; i++) {
+              const bit = ((vBits >>> i) & 1) === 1;
+              mat[Math.floor(i / 3)][(i % 3) + size - 8 - 3] = bit;
+              mat[(i % 3) + size - 8 - 3][Math.floor(i / 3)] = bit;
+            }
+          }
+
+          // Data placement + mask
+          const maskFn = getMaskFn(maskPattern);
+          let inc = -1;
+          let row = size - 1;
+          let bitIdx = 7;
+          let byteIdx = 0;
+
+          for (let col = size - 1; col > 0; col -= 2) {
+            if (col === 6) col--;
+            while (true) {
+              for (let c = 0; c < 2; c++) {
+                if (mat[row][col - c] === null) {
+                  let dark = false;
+                  if (byteIdx < codewords.length) {
+                    dark = ((codewords[byteIdx] >>> bitIdx) & 1) === 1;
+                  }
+                  if (maskFn(row, col - c)) dark = !dark;
+                  mat[row][col - c] = dark;
+                  bitIdx--;
+                  if (bitIdx === -1) { byteIdx++; bitIdx = 7; }
+                }
+              }
+              row += inc;
+              if (row < 0 || row >= size) {
+                row -= inc;
+                inc = -inc;
+                break;
+              }
+            }
+          }
+          return mat;
+        }
+
+        function penaltyScore(mat) {
+          const n = mat.length;
+          let score = 0;
+          // 1. Runs in rows/cols
+          for (let r = 0; r < n; r++) {
+            let run = 1;
+            for (let c = 1; c < n; c++) {
+              if (mat[r][c] === mat[r][c - 1]) run++;
+              else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+            }
+            if (run >= 5) score += 3 + (run - 5);
+          }
+          for (let c = 0; c < n; c++) {
+            let run = 1;
+            for (let r = 1; r < n; r++) {
+              if (mat[r][c] === mat[r - 1][c]) run++;
+              else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+            }
+            if (run >= 5) score += 3 + (run - 5);
+          }
+          // 2. 2x2 blocks
+          for (let r = 0; r < n - 1; r++) {
+            for (let c = 0; c < n - 1; c++) {
+              const v = mat[r][c];
+              if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) score += 3;
+            }
+          }
+          // 4. Dark ratio balance
+          let dark = 0;
+          for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (mat[r][c]) dark++;
+          const ratio = Math.abs((dark * 100) / (n * n) - 50) / 5;
+          score += Math.floor(ratio) * 10;
+          return score;
+        }
+
+        function encode(text, eccLevel = 'M') {
+          const bytes = utf8Bytes(text || 'https://example.com/stopwatch');
+          const level = ECC_LEVEL_BITS[eccLevel] !== undefined ? eccLevel : 'M';
+          const version = selectVersion(bytes.length, level);
+          const codewords = buildCodewords(bytes, version, level);
+
+          let bestMat = null;
+          let bestScore = Infinity;
+          for (let mask = 0; mask < 8; mask++) {
+            const mat = createMatrix(version, codewords, level, mask);
+            const s = penaltyScore(mat);
+            if (s < bestScore) { bestScore = s; bestMat = mat; }
+          }
+          return { matrix: bestMat, size: bestMat.length, version, eccLevel: level };
+        }
+
+        function toSVGString(qr, marginModules = 4) {
+          const n = qr.size;
+          const total = n + marginModules * 2;
+          const rects = [];
+          for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+              if (qr.matrix[r][c]) {
+                rects.push(`<rect x="${c + marginModules}" y="${r + marginModules}" width="1" height="1"/>`);
+              }
+            }
+          }
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" role="img" aria-label="QR Code"><rect width="${total}" height="${total}" fill="#FFFFFF"/><g fill="#000000">${rects.join('')}</g></svg>`;
+        }
+
+        return { encode, toSVGString };
+      })();
+
+      /* =========================================================================
+       *  상태 관리 및 상수
+       * ========================================================================= */
+      const STORAGE_KEY = 'gala_stopwatch_2026_records_v1';
+      const SOUND_KEY = 'gala_stopwatch_2026_sound_v1';
+      const QR_CFG_KEY = 'gala_stopwatch_2026_qr_cfg_v1';
+
+      // 현재 페이지 주소에서 라우팅용 파라미터·해시를 제거한 기본 주소 반환
+      function getBasePageUrl() {
+        try {
+          const u = new URL(window.location.href);
+          ['play', 'view', 'tab', 'target', 'mode'].forEach((k) => u.searchParams.delete(k));
+          u.hash = '';
+          return u.toString();
+        } catch (e) {
+          return (window.location.href || '').split(/[?#]/)[0];
+        }
+      }
+
+      function getDefaultUrl() {
+        const href = window.location.href || '';
+        const isValidHttp = /^https?:\/\//i.test(href);
+        const isPreviewOrBlob = /blob:|srcdoc|localhost:0|googleusercontent|preview/i.test(href);
+        if (isValidHttp && !isPreviewOrBlob) {
+          return { url: getBasePageUrl(), isFallback: false };
+        }
+        return { url: 'https://example.com/stopwatch', isFallback: true };
+      }
+
+      const defaultUrlInfo = getDefaultUrl();
+      let savedQrCfg = {};
+      try { savedQrCfg = JSON.parse(localStorage.getItem(QR_CFG_KEY) || '{}') || {}; } catch (e) { savedQrCfg = {}; }
+
+      const state = {
+        qr: {
+          url: savedQrCfg.url || defaultUrlInfo.url,
+          title: savedQrCfg.title || '2026 송년회 · 정확히 멈추기!',
+          badge: savedQrCfg.badge || '와이파이 OFF · LTE/5G로 스캔',
+          scalePct: Number(savedQrCfg.scalePct) || 90,
+          margin: Number(savedQrCfg.margin) || 4,
+          ecc: savedQrCfg.ecc || 'M',
+          // 기본값 ON: QR 스캔 시 ?play=1을 붙여 곧바로 게임 화면이 열리도록 함
+          autoGameLink: savedQrCfg.autoGameLink !== false,
+          syncGameOpts: Boolean(savedQrCfg.syncGameOpts),
+          lastEncoded: null
+        },
+        phase: 'idle',
+        targetSec: 10.00,
+        mode: 'blind',
+        blindDelaySec: 3,
+        pulseRing: false,
+        startTimeMs: 0,
+        rafId: null,
+        soundEnabled: localStorage.getItem(SOUND_KEY) !== 'off',
+        records: loadRecords(),
+        activeFilter: 'all',
+        searchQuery: '',
+        pendingConfirmAction: null
+      };
+
+      /* =========================================================================
+       *  DOM 참조
+       * ========================================================================= */
+      const el = {
+        viewQr: document.getElementById('view-qr'),
+        viewApp: document.getElementById('view-app'),
+        qrCardFrame: document.getElementById('qr-card-frame'),
+        qrSvgHost: document.getElementById('qr-svg-host'),
+        qrTitleDisplay: document.getElementById('qr-title-display'),
+        qrBadgeDisplay: document.getElementById('qr-badge-display'),
+        qrShortUrlDisplay: document.getElementById('qr-short-url-display'),
+
+        btnOpenGame: document.getElementById('btn-open-game'),
+        btnQuickPng: document.getElementById('btn-quick-png'),
+        btnOpenSettings: document.getElementById('btn-open-settings'),
+        btnFullscreen: document.getElementById('btn-fullscreen'),
+        fullscreenLabel: document.getElementById('fullscreen-label'),
+
+        settingsDrawer: document.getElementById('settings-drawer'),
+        settingsBackdrop: document.getElementById('settings-backdrop'),
+        btnCloseSettings: document.getElementById('btn-close-settings'),
+        cfgUrl: document.getElementById('cfg-url'),
+        cfgUrlHint: document.getElementById('cfg-url-hint'),
+        btnFillCurrentUrl: document.getElementById('btn-fill-current-url'),
+        cfgAutoGameLink: document.getElementById('cfg-auto-game-link'),
+        cfgSyncGameOpts: document.getElementById('cfg-sync-game-opts'),
+        cfgResolvedUrl: document.getElementById('cfg-resolved-url'),
+        btnCopyQrUrl: document.getElementById('btn-copy-qr-url'),
+        btnTestGameLink: document.getElementById('btn-test-game-link'),
+        cfgTitle: document.getElementById('cfg-title'),
+        cfgBadge: document.getElementById('cfg-badge'),
+        cfgSize: document.getElementById('cfg-size'),
+        cfgSizeLabel: document.getElementById('cfg-size-label'),
+        cfgMargin: document.getElementById('cfg-margin'),
+        cfgEcc: document.getElementById('cfg-ecc'),
+        btnDownloadPng: document.getElementById('btn-download-png'),
+        btnDownloadSvg: document.getElementById('btn-download-svg'),
+        btnDrawerToGame: document.getElementById('btn-drawer-to-game'),
+        btnDrawerToRanking: document.getElementById('btn-drawer-to-ranking'),
+
+        btnBackToQr: document.getElementById('btn-back-to-qr'),
+        tabBtns: document.querySelectorAll('.tab-btn'),
+        tabPanels: document.querySelectorAll('.tab-panel'),
+        navRecordCount: document.getElementById('nav-record-count'),
+
+        soundMobile: document.getElementById('sound-toggle-mobile'),
+        soundDesktop: document.getElementById('sound-toggle-desktop'),
+        soundIconMobile: document.getElementById('sound-icon-mobile'),
+        soundLabelMobile: document.getElementById('sound-label-mobile'),
+        soundIconDesktop: document.getElementById('sound-icon-desktop'),
+        soundLabelDesktop: document.getElementById('sound-label-desktop'),
+
+        playerTable: document.getElementById('player-table'),
+        playerName: document.getElementById('player-name'),
+        saveRecordToggle: document.getElementById('save-record-toggle'),
+        toggleGameSettingsBtn: document.getElementById('toggle-game-settings-btn'),
+        gameSettingsBody: document.getElementById('game-settings-body'),
+        settingsSummary: document.getElementById('settings-summary'),
+        settingsChevron: document.getElementById('settings-chevron'),
+        presetBtns: document.querySelectorAll('.preset-btn'),
+        customTargetInput: document.getElementById('custom-target-input'),
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        blindOptionsWrap: document.getElementById('blind-options-wrap'),
+        pulseRingToggle: document.getElementById('pulse-ring-toggle'),
+
+        displayTargetTime: document.getElementById('display-target-time'),
+        displayModeBadge: document.getElementById('display-mode-badge'),
+        timerRing: document.getElementById('timer-ring'),
+        timerDisplay: document.getElementById('timer-display'),
+        timerStatusText: document.getElementById('timer-status-text'),
+        mainActionBtn: document.getElementById('main-action-btn'),
+
+        resultCard: document.getElementById('result-card'),
+        resultBadge: document.getElementById('result-badge'),
+        resultMessage: document.getElementById('result-message'),
+        resTarget: document.getElementById('res-target'),
+        resActual: document.getElementById('res-actual'),
+        resDiff: document.getElementById('res-diff'),
+        resMs: document.getElementById('res-ms'),
+        resRank: document.getElementById('res-rank'),
+        resSaveNotice: document.getElementById('res-save-notice'),
+
+        rankingTbody: document.getElementById('ranking-tbody'),
+        rankingEmpty: document.getElementById('ranking-empty'),
+        tableBestGrid: document.getElementById('table-best-grid'),
+        filterBtns: document.querySelectorAll('.filter-btn'),
+        rankingSearch: document.getElementById('ranking-search'),
+        loadSampleBtn: document.getElementById('load-sample-btn'),
+        exportCsvBtn: document.getElementById('export-csv-btn'),
+        clearAllBtn: document.getElementById('clear-all-btn'),
+
+        confirmModal: document.getElementById('confirm-modal'),
+        confirmTitle: document.getElementById('confirm-title'),
+        confirmMessage: document.getElementById('confirm-message'),
+        confirmCancelBtn: document.getElementById('confirm-cancel-btn'),
+        confirmOkBtn: document.getElementById('confirm-ok-btn'),
+        toast: document.getElementById('toast'),
+        confettiCanvas: document.getElementById('confetti-canvas')
+      };
+
+      /* =========================================================================
+       *  거대 단일 QR 렌더링 & 고화질 저장
+       * ========================================================================= */
+      function saveQrConfig() {
+        try {
+          localStorage.setItem(QR_CFG_KEY, JSON.stringify({
+            url: state.qr.url,
+            title: state.qr.title,
+            badge: state.qr.badge,
+            scalePct: state.qr.scalePct,
+            margin: state.qr.margin,
+            ecc: state.qr.ecc,
+            autoGameLink: state.qr.autoGameLink,
+            syncGameOpts: state.qr.syncGameOpts
+          }));
+        } catch (e) {}
+      }
+
+      // QR에 실제로 넣을 최종 연결 주소 생성 (스캔 시 게임 화면 직행 파라미터 자동 부여)
+      function buildEffectiveQrUrl() {
+        const raw = (state.qr.url || 'https://example.com/stopwatch').trim();
+        if (!state.qr.autoGameLink) return raw;
+        try {
+          const u = new URL(raw);
+          if (!/^(https?|file):$/i.test(u.protocol)) return raw;
+          u.searchParams.set('play', '1');
+          u.searchParams.delete('view');
+          u.searchParams.delete('tab');
+          if (state.qr.syncGameOpts) {
+            u.searchParams.set('target', state.targetSec.toFixed(2));
+            u.searchParams.set('mode', state.mode);
+          } else {
+            u.searchParams.delete('target');
+            u.searchParams.delete('mode');
+          }
+          u.hash = '';
+          return u.toString();
+        } catch (e) {
+          // 형식이 불완전한 입력 중에는 원문 그대로 반환
+          return raw;
+        }
+      }
+
+      // URL 쿼리스트링 및 해시(#game, #play, #ranking)에서 진입 화면·게임 옵션 파싱
+      function parseRouteFromUrl(urlStr) {
+        const result = { shouldOpenGame: false, initialTab: 'game', targetSec: null, mode: null };
+        try {
+          const u = urlStr ? new URL(urlStr) : new URL(window.location.href);
+          const params = u.searchParams;
+          const hash = (u.hash || '').replace(/^#/, '').toLowerCase();
+          const playParam = (params.get('play') || '').toLowerCase();
+          const viewParam = (params.get('view') || params.get('tab') || '').toLowerCase();
+
+          if (playParam === '1' || playParam === 'true' || viewParam === 'game' || hash === 'game' || hash === 'play') {
+            result.shouldOpenGame = true;
+            result.initialTab = 'game';
+          } else if (viewParam === 'ranking' || hash === 'ranking') {
+            result.shouldOpenGame = true;
+            result.initialTab = 'ranking';
+          } else if (viewParam === 'qr' || hash === 'qr') {
+            result.shouldOpenGame = false;
+          }
+
+          const targetVal = parseFloat(params.get('target'));
+          if (!isNaN(targetVal) && targetVal >= 1 && targetVal <= 60) {
+            result.targetSec = Number(targetVal.toFixed(2));
+          }
+          const modeVal = (params.get('mode') || '').toLowerCase();
+          if (modeVal === 'blind' || modeVal === 'normal') {
+            result.mode = modeVal;
+          }
+        } catch (e) {
+          // srcdoc/blob 등 예외 환경에서도 search/hash만으로 최소 판별
+          try {
+            const params = new URLSearchParams(window.location.search || '');
+            const hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+            if (params.get('play') === '1' || hash === 'game' || hash === 'play') {
+              result.shouldOpenGame = true;
+              result.initialTab = 'game';
+            }
+          } catch (innerErr) {}
+        }
+        return result;
+      }
+
+      // iframe 환경에서도 안전하게 동작하는 클립보드 복사 헬퍼
+      function copyTextToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function shortenUrl(url) {
+        try {
+          return url.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+        } catch (e) {
+          return url;
+        }
+      }
+
+      function renderBigQR() {
+        const effectiveUrl = buildEffectiveQrUrl();
+        const encoded = QREncoder.encode(effectiveUrl, state.qr.ecc);
+        state.qr.lastEncoded = encoded;
+
+        const svgStr = QREncoder.toSVGString(encoded, state.qr.margin);
+        el.qrSvgHost.innerHTML = svgStr;
+
+        el.qrTitleDisplay.textContent = state.qr.title || '2026 송년회 · 정확히 멈추기!';
+        el.qrBadgeDisplay.textContent = state.qr.badge || '와이파이 OFF · LTE/5G로 스캔';
+        el.qrShortUrlDisplay.textContent = shortenUrl(effectiveUrl);
+        if (el.cfgResolvedUrl) el.cfgResolvedUrl.textContent = effectiveUrl;
+        if (el.cfgSyncGameOpts) {
+          el.cfgSyncGameOpts.disabled = !state.qr.autoGameLink;
+          el.cfgSyncGameOpts.parentElement.classList.toggle('opacity-45', !state.qr.autoGameLink);
+        }
+        document.documentElement.style.setProperty('--qr-scale', (state.qr.scalePct / 100).toFixed(2));
+        el.cfgSizeLabel.textContent = `${state.qr.scalePct}%`;
+      }
+
+      function downloadHighResPNG() {
+        if (!state.qr.lastEncoded) renderBigQR();
+        const qr = state.qr.lastEncoded;
+        const margin = state.qr.margin;
+        const totalModules = qr.size + margin * 2;
+        const canvasSize = 2400; // 2400x2400px 고해상도
+        const moduleSize = Math.floor(canvasSize / totalModules);
+        const realSize = moduleSize * totalModules;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = canvasSize;
+        canvas.height = canvasSize;
+        const ctx = canvas.getContext('2d');
+
+        // 순백색 배경
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+        const offset = Math.floor((canvasSize - realSize) / 2);
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < qr.size; r++) {
+          for (let c = 0; c < qr.size; c++) {
+            if (qr.matrix[r][c]) {
+              ctx.fillRect(
+                offset + (c + margin) * moduleSize,
+                offset + (r + margin) * moduleSize,
+                moduleSize,
+                moduleSize
+              );
+            }
+          }
+        }
+
+        const link = document.createElement('a');
+        link.download = '2026_송년회_스톱워치_QR_2400px.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('고화질 PNG(2400×2400px)가 저장되었습니다.');
+      }
+
+      function downloadSVG() {
+        if (!state.qr.lastEncoded) renderBigQR();
+        const svgStr = QREncoder.toSVGString(state.qr.lastEncoded, state.qr.margin);
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = '2026_송년회_스톱워치_QR.svg';
+        link.href = url;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('SVG 벡터 파일이 저장되었습니다.');
+      }
+
+      function openSettingsDrawer() {
+        el.settingsBackdrop.classList.remove('hidden');
+        el.settingsDrawer.classList.remove('drawer-closed');
+      }
+      function closeSettingsDrawer() {
+        el.settingsBackdrop.classList.add('hidden');
+        el.settingsDrawer.classList.add('drawer-closed');
+      }
+
+      // 기본 전체화면이 Permissions Policy 등으로 차단된 환경을 위한 대체 최대화 모드 상태
+      let isPseudoFullscreen = false;
+
+      function updateFullscreenLabel() {
+        const isNative = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        el.fullscreenLabel.textContent = (isNative || isPseudoFullscreen) ? '창모드' : '전체화면';
+      }
+
+      function enablePseudoFullscreen(showNotice) {
+        isPseudoFullscreen = true;
+        document.body.classList.add('pseudo-fullscreen');
+        updateFullscreenLabel();
+        if (showNotice) {
+          showToast('미리보기 환경에서는 전체화면이 제한되어 화면 최대화 모드로 전환했습니다.');
+        }
+      }
+
+      function disablePseudoFullscreen() {
+        isPseudoFullscreen = false;
+        document.body.classList.remove('pseudo-fullscreen');
+        updateFullscreenLabel();
+      }
+
+      function toggleFullscreen() {
+        const nativeFsEl = document.fullscreenElement || document.webkitFullscreenElement;
+
+        // 1) 이미 네이티브 전체화면 상태라면 안전하게 종료
+        if (nativeFsEl) {
+          const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+          if (typeof exitFn === 'function') {
+            try {
+              const exitResult = exitFn.call(document);
+              if (exitResult && typeof exitResult.catch === 'function') {
+                exitResult.catch(() => updateFullscreenLabel());
+              }
+            } catch (e) {
+              updateFullscreenLabel();
+            }
+          }
+          return;
+        }
+
+        // 2) 대체 최대화 모드 상태라면 해제
+        if (isPseudoFullscreen) {
+          disablePseudoFullscreen();
+          return;
+        }
+
+        // 3) 네이티브 전체화면 허용 여부 확인 후 호출
+        const target = document.documentElement;
+        const reqFn = target.requestFullscreen || target.webkitRequestFullscreen;
+        const isAllowed =
+          typeof reqFn === 'function' &&
+          document.fullscreenEnabled !== false &&
+          document.webkitFullscreenEnabled !== false;
+
+        if (!isAllowed) {
+          enablePseudoFullscreen(true);
+          return;
+        }
+
+        try {
+          const reqResult = reqFn.call(target);
+          if (reqResult && typeof reqResult.catch === 'function') {
+            reqResult.catch(() => {
+              // iframe 권한 정책으로 Promise가 거부될 경우 예외를 잡고 대체 모드로 전환
+              enablePseudoFullscreen(true);
+            });
+          }
+        } catch (e) {
+          enablePseudoFullscreen(true);
+        }
+      }
+
+      document.addEventListener('fullscreenchange', updateFullscreenLabel);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenLabel);
+
+      /* =========================================================================
+       *  뷰 / 탭 전환
+       * ========================================================================= */
+      function showQrView() {
+        el.viewApp.classList.add('hidden');
+        el.viewQr.classList.remove('hidden');
+        closeSettingsDrawer();
+        renderBigQR();
+      }
+      function showAppView(tabName = 'game') {
+        closeSettingsDrawer();
+        el.viewQr.classList.add('hidden');
+        el.viewApp.classList.remove('hidden');
+        switchTab(tabName);
+      }
+      function switchTab(tabName) {
+        el.tabBtns.forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? 'tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gold-400 text-navy-950 shadow'
+            : 'tab-btn flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-warmwhite/80 hover:text-gold-300';
+        });
+        el.tabPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+        });
+        if (tabName === 'ranking') renderRanking();
+      }
+
+      /* =========================================================================
+       *  Web Audio 합성 효과음 & 컨페티
+       * ========================================================================= */
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+      function playTone(freq, duration, type = 'sine', volume = 0.14, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+      function playStartSound() { playTone(660, 0.09, 'triangle', 0.15, 0); playTone(880, 0.14, 'triangle', 0.16, 0.09); }
+      function playStopSound() { playTone(520, 0.11, 'sine', 0.16, 0); }
+      function playGoodFanfare() { playTone(523.25, 0.14, 'triangle', 0.15, 0); playTone(659.25, 0.14, 'triangle', 0.15, 0.1); playTone(783.99, 0.28, 'triangle', 0.16, 0.2); }
+      function playJackpotFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+        const times = [0, 0.09, 0.18, 0.28, 0.42, 0.54];
+        notes.forEach((n, i) => playTone(n, i === notes.length - 1 ? 0.5 : 0.16, 'triangle', 0.18, times[i]));
+      }
+
+      const cCtx = el.confettiCanvas.getContext('2d');
+      let confettiParticles = [];
+      let confettiRaf = null;
+      function resizeConfetti() {
+        el.confettiCanvas.width = window.innerWidth;
+        el.confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti(count = 80) {
+        const colors = ['#F2D675', '#D4AF37', '#FF5A5F', '#FFFFFF', '#5EC8FF'];
+        const w = el.confettiCanvas.width, h = el.confettiCanvas.height;
+        for (let i = 0; i < count; i++) {
+          confettiParticles.push({
+            x: w * 0.5 + (Math.random() - 0.5) * w * 0.35,
+            y: h * 0.35 + (Math.random() - 0.5) * 80,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 14 - 5,
+            size: Math.random() * 8 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 12,
+            gravity: 0.36 + Math.random() * 0.12,
+            alpha: 1
+          });
+        }
+        if (!confettiRaf) animateConfetti();
+      }
+      function animateConfetti() {
+        cCtx.clearRect(0, 0, el.confettiCanvas.width, el.confettiCanvas.height);
+        confettiParticles.forEach((p) => {
+          p.vy += p.gravity; p.x += p.vx; p.y += p.vy; p.rot += p.vrot; p.alpha -= 0.008;
+          cCtx.save();
+          cCtx.globalAlpha = Math.max(p.alpha, 0);
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rot * Math.PI) / 180);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          cCtx.restore();
+        });
+        confettiParticles = confettiParticles.filter((p) => p.alpha > 0 && p.y < el.confettiCanvas.height + 40);
+        if (confettiParticles.length > 0) confettiRaf = requestAnimationFrame(animateConfetti);
+        else { confettiRaf = null; cCtx.clearRect(0, 0, el.confettiCanvas.width, el.confettiCanvas.height); }
+      }
+
+      /* =========================================================================
+       *  공통 유틸 & 기록 저장
+       * ========================================================================= */
+      function loadRecords() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+      }
+      function saveRecords() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records)); } catch (e) {}
+        el.navRecordCount.textContent = String(state.records.length);
+      }
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.toast.classList.add('hidden'), 2400);
+      }
+      function openConfirm(title, message, onConfirm) {
+        el.confirmTitle.textContent = title;
+        el.confirmMessage.textContent = message;
+        state.pendingConfirmAction = onConfirm;
+        el.confirmModal.classList.remove('hidden');
+      }
+      function sortRecords(arr) {
+        return [...arr].sort((a, b) => a.absDiffMs !== b.absDiffMs ? a.absDiffMs - b.absDiffMs : a.timestamp - b.timestamp);
+      }
+      function formatDiffSec(diffMs) {
+        const sign = diffMs > 0 ? '+' : diffMs < 0 ? '-' : '';
+        return `${sign}${(Math.abs(diffMs) / 1000).toFixed(2)}초`;
+      }
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function initTableDropdown() {
+        const frag = document.createDocumentFragment();
+        for (let i = 1; i <= 15; i++) {
+          const opt = document.createElement('option');
+          opt.value = `${i}번 테이블`;
+          opt.textContent = `${i}번 테이블`;
+          frag.appendChild(opt);
+        }
+        const optEtc = document.createElement('option');
+        optEtc.value = '운영진/기타';
+        optEtc.textContent = '운영진/기타';
+        frag.appendChild(optEtc);
+        el.playerTable.appendChild(frag);
+      }
+
+      function updateSoundUI() {
+        const icon = state.soundEnabled ? '🔊' : '🔇';
+        el.soundIconMobile.textContent = icon;
+        el.soundLabelMobile.textContent = state.soundEnabled ? 'ON' : 'OFF';
+        el.soundIconDesktop.textContent = icon;
+        el.soundLabelDesktop.textContent = state.soundEnabled ? '소리 ON' : '소리 OFF';
+      }
+      function toggleSound() {
+        state.soundEnabled = !state.soundEnabled;
+        localStorage.setItem(SOUND_KEY, state.soundEnabled ? 'on' : 'off');
+        updateSoundUI();
+        if (state.soundEnabled) playTone(660, 0.08, 'sine', 0.12);
+      }
+
+      /* =========================================================================
+       *  스톱워치 게임 로직
+       * ========================================================================= */
+      function updateGameSettingsUI() {
+        const targetStr = `${state.targetSec.toFixed(2)}초`;
+        el.displayTargetTime.textContent = targetStr;
+        el.displayModeBadge.textContent = state.mode === 'blind' ? '블라인드' : '일반';
+        el.settingsSummary.textContent = state.mode === 'blind'
+          ? `목표 ${targetStr} · 블라인드 (3.0초 후 숨김)`
+          : `목표 ${targetStr} · 일반 모드 (숫자 표시)`;
+
+        el.presetBtns.forEach((btn) => {
+          const active = Math.abs(parseFloat(btn.dataset.target) - state.targetSec) < 0.001;
+          btn.className = active
+            ? 'preset-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-gold-400 border-gold-300 text-navy-950 shadow'
+            : 'preset-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-navy-950/70 border-navy-600 text-warmwhite/90 hover:border-gold-400/60';
+        });
+        el.modeBtns.forEach((btn) => {
+          const active = btn.dataset.mode === state.mode;
+          btn.className = active
+            ? 'mode-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-gold-400 border-gold-300 text-navy-950 shadow'
+            : 'mode-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-navy-950/70 border-navy-600 text-warmwhite/90 hover:border-gold-400/60';
+        });
+        el.blindOptionsWrap.classList.toggle('opacity-40', state.mode !== 'blind');
+        el.blindOptionsWrap.classList.toggle('pointer-events-none', state.mode !== 'blind');
+      }
+
+      function resetToIdle() {
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+        state.phase = 'idle';
+        el.timerDisplay.textContent = '0.00';
+        el.timerDisplay.classList.remove('blind-text', 'text-gold-300');
+        el.timerRing.classList.remove('pulse-ring-active', 'border-coral-500/60');
+        el.timerStatusText.textContent = '버튼을 누르거나 스페이스바로 시작하세요!';
+        el.mainActionBtn.textContent = '시작하기';
+        el.mainActionBtn.className = 'game-btn btn-gold w-full max-w-md py-5 sm:py-6 rounded-2xl text-2xl sm:text-3xl font-black tracking-wide cursor-pointer';
+        el.resultCard.classList.add('hidden');
+      }
+
+      function startGame() {
+        if (state.phase === 'running') return;
+        state.phase = 'running';
+        state.startTimeMs = performance.now();
+        playStartSound();
+
+        el.resultCard.classList.add('hidden');
+        el.mainActionBtn.textContent = '멈추기!';
+        el.mainActionBtn.className = 'game-btn btn-stop w-full max-w-md py-5 sm:py-6 rounded-2xl text-2xl sm:text-3xl font-black tracking-wide cursor-pointer';
+        el.timerRing.classList.add('border-coral-500/60');
+        el.timerStatusText.textContent = state.mode === 'blind' ? '마음속으로 세고 정확히 멈추세요!' : `${state.targetSec.toFixed(2)}초에 맞춰 멈추세요!`;
+        if (state.mode === 'blind' && state.pulseRing) el.timerRing.classList.add('pulse-ring-active');
+
+        function tick() {
+          if (state.phase !== 'running') return;
+          const elapsedSec = (performance.now() - state.startTimeMs) / 1000;
+          if (state.mode === 'blind' && elapsedSec >= state.blindDelaySec) {
+            if (el.timerDisplay.textContent !== '??.??') {
+              el.timerDisplay.textContent = '??.??';
+              el.timerDisplay.classList.add('blind-text', 'text-gold-300');
+            }
+          } else {
+            el.timerDisplay.textContent = elapsedSec.toFixed(2);
+          }
+          state.rafId = requestAnimationFrame(tick);
+        }
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function stopGame() {
+        if (state.phase !== 'running') return;
+        const elapsedMs = performance.now() - state.startTimeMs;
+        if (elapsedMs < 250) return;
+
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+        state.phase = 'stopped';
+
+        const actualSec = elapsedMs / 1000;
+        const diffMs = Math.round(elapsedMs - state.targetSec * 1000);
+        const absDiffMs = Math.abs(diffMs);
+
+        el.timerDisplay.textContent = actualSec.toFixed(2);
+        el.timerDisplay.classList.remove('blind-text');
+        el.timerDisplay.classList.add('text-gold-300');
+        el.timerRing.classList.remove('pulse-ring-active', 'border-coral-500/60');
+        el.timerStatusText.textContent = '도전 완료! 결과를 확인하세요.';
+        el.mainActionBtn.textContent = '다시 도전';
+        el.mainActionBtn.className = 'game-btn btn-retry w-full max-w-md py-5 sm:py-6 rounded-2xl text-2xl sm:text-3xl font-black tracking-wide cursor-pointer';
+
+        let badge = 'CHALLENGE', message = '재미로 한 번 더 도전!', badgeClass = 'bg-navy-700 text-warmwhite';
+        if (absDiffMs < 10) {
+          badge = 'JACKPOT!'; message = '전설의 신의 손!'; badgeClass = 'bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 text-navy-950';
+          playJackpotFanfare(); launchConfetti(140);
+        } else if (absDiffMs <= 50) {
+          badge = 'AMAZING!'; message = '대단해요! 거의 정확해요!'; badgeClass = 'bg-gold-400 text-navy-950';
+          playGoodFanfare(); launchConfetti(80);
+        } else if (absDiffMs <= 200) {
+          badge = 'NICE!'; message = '아쉽다! TOP 10 도전해 보세요!'; badgeClass = 'bg-gold-400/25 text-gold-300 border border-gold-400/40';
+          playStopSound(); launchConfetti(35);
+        } else {
+          playStopSound();
+        }
+
+        let rankText = '연습 모드';
+        if (el.saveRecordToggle.checked) {
+          const table = el.playerTable.value;
+          const name = el.playerName.value.trim() || '게스트';
+          const newRec = {
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            table, name,
+            targetSec: Number(state.targetSec.toFixed(2)),
+            actualSec: Number(actualSec.toFixed(3)),
+            diffMs, absDiffMs, mode: state.mode, timestamp: Date.now()
+          };
+          state.records.push(newRec);
+          saveRecords();
+          const sortedAll = sortRecords(state.records);
+          const idx = sortedAll.findIndex((r) => r.id === newRec.id);
+          rankText = idx >= 0 ? `${idx + 1}위 / ${sortedAll.length}명` : '-';
+          el.resSaveNotice.textContent = `[${table}] ${name}님의 기록이 순위표에 저장되었습니다.`;
+        } else {
+          el.resSaveNotice.textContent = '연습 모드: 순위표에 저장되지 않았습니다.';
+        }
+
+        el.resultBadge.textContent = badge;
+        el.resultBadge.className = `inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-black mb-2 ${badgeClass}`;
+        el.resultMessage.textContent = message;
+        el.resTarget.textContent = `${state.targetSec.toFixed(2)}초`;
+        el.resActual.textContent = `${actualSec.toFixed(2)}초`;
+        el.resDiff.textContent = formatDiffSec(diffMs);
+        el.resMs.textContent = `${absDiffMs} ms`;
+        el.resRank.textContent = rankText;
+        el.resultCard.classList.remove('hidden');
+      }
+
+      function handleMainAction() {
+        if (state.phase === 'idle') startGame();
+        else if (state.phase === 'running') stopGame();
+        else resetToIdle();
+      }
+
+      /* =========================================================================
+       *  순위표 렌더링
+       * ========================================================================= */
+      function renderRanking() {
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = state.records.filter((r) => {
+          const matchTarget = state.activeFilter === 'all' || r.targetSec.toFixed(2) === state.activeFilter;
+          const matchQuery = !q || r.name.toLowerCase().includes(q) || r.table.toLowerCase().includes(q);
+          return matchTarget && matchQuery;
+        });
+        const sorted = sortRecords(filtered);
+        el.rankingTbody.innerHTML = '';
+
+        if (sorted.length === 0) {
+          el.rankingEmpty.classList.remove('hidden');
+        } else {
+          el.rankingEmpty.classList.add('hidden');
+          const frag = document.createDocumentFragment();
+          sorted.forEach((r, idx) => {
+            const tr = document.createElement('tr');
+            tr.className = idx < 3 ? 'bg-gold-400/5 hover:bg-gold-400/10 transition' : 'hover:bg-navy-800/50 transition';
+            const rankBadge = idx === 0
+              ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gold-400 text-navy-950 font-black text-xs">1</span>'
+              : idx === 1
+              ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 text-navy-950 font-black text-xs">2</span>'
+              : idx === 2
+              ? '<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-600 text-white font-black text-xs">3</span>'
+              : `<span class="text-warmwhite/70 font-bold tabular-nums">${idx + 1}</span>`;
+            const modeBadge = r.mode === 'blind'
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-400/20 text-gold-300">블라인드</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-navy-700 text-warmwhite/80">일반</span>';
+            tr.innerHTML = `
+              <td class="py-3 px-3 text-center">${rankBadge}</td>
+              <td class="py-3 px-3 font-bold text-gold-300 whitespace-nowrap">${escapeHtml(r.table)}</td>
+              <td class="py-3 px-3 font-bold text-warmwhite whitespace-nowrap">${escapeHtml(r.name)}</td>
+              <td class="py-3 px-3 text-right tabular-nums text-warmwhite/75">${r.targetSec.toFixed(2)}초</td>
+              <td class="py-3 px-3 text-right tabular-nums font-bold text-warmwhite">${r.actualSec.toFixed(2)}초</td>
+              <td class="py-3 px-3 text-right tabular-nums font-black ${r.absDiffMs < 10 ? 'text-gold-300' : r.absDiffMs <= 50 ? 'text-emerald-300' : 'text-warmwhite'}">
+                ${formatDiffSec(r.diffMs)} <span class="text-[11px] font-medium text-warmwhite/55">(${r.absDiffMs}ms)</span>
+              </td>
+              <td class="py-3 px-3 text-center">${modeBadge}</td>
+              <td class="py-3 px-3 text-center">
+                <button type="button" data-del-id="${r.id}" class="del-row-btn w-7 h-7 rounded-lg text-xs font-bold text-warmwhite/50 hover:text-coral-500 hover:bg-coral-500/15 transition">✕</button>
+              </td>
+            `;
+            frag.appendChild(tr);
+          });
+          el.rankingTbody.appendChild(frag);
+        }
+
+        el.tableBestGrid.innerHTML = '';
+        const tFrag = document.createDocumentFragment();
+        for (let i = 1; i <= 15; i++) {
+          const tableLabel = `${i}번 테이블`;
+          const best = sortRecords(state.records.filter((r) => r.table === tableLabel))[0];
+          const card = document.createElement('div');
+          card.className = best
+            ? 'rounded-xl bg-navy-950/85 border border-gold-400/35 p-2.5 text-center'
+            : 'rounded-xl bg-navy-950/45 border border-navy-700/60 p-2.5 text-center opacity-60';
+          card.innerHTML = best
+            ? `<p class="text-[11px] font-bold text-gold-300">${i}번</p><p class="text-xs font-black text-warmwhite truncate mt-0.5">${escapeHtml(best.name)}</p><p class="text-[11px] font-mono font-bold text-gold-300/90 tabular-nums mt-0.5">${formatDiffSec(best.diffMs)}</p>`
+            : `<p class="text-[11px] font-bold text-warmwhite/50">${i}번</p><p class="text-[11px] text-warmwhite/35 mt-1">기록 없음</p>`;
+          tFrag.appendChild(card);
+        }
+        el.tableBestGrid.appendChild(tFrag);
+      }
+
+      function loadSampleRecords() {
+        const now = Date.now();
+        state.records.push(
+          { id: `s1_${now}`, table: '1번 테이블', name: '김한밝', targetSec: 10.00, actualSec: 10.01, diffMs: 12, absDiffMs: 12, mode: 'blind', timestamp: now - 50000 },
+          { id: `s2_${now}`, table: '7번 테이블', name: '남주하', targetSec: 7.77, actualSec: 7.75, diffMs: -24, absDiffMs: 24, mode: 'normal', timestamp: now - 40000 },
+          { id: `s3_${now}`, table: '12번 테이블', name: '장한결', targetSec: 12.18, actualSec: 12.24, diffMs: 62, absDiffMs: 62, mode: 'blind', timestamp: now - 30000 }
+        );
+        saveRecords(); renderRanking(); showToast('샘플 기록 3건이 추가되었습니다.');
+      }
+
+      function exportCSV() {
+        if (state.records.length === 0) { showToast('다운로드할 기록이 없습니다.'); return; }
+        const sorted = sortRecords(state.records);
+        const header = ['순위', '테이블', '이름', '목표시간(초)', '기록(초)', '오차(ms)', '모드', '달성시각'];
+        const rows = sorted.map((r, i) => [i + 1, r.table, r.name, r.targetSec.toFixed(2), r.actualSec.toFixed(3), r.diffMs, r.mode === 'blind' ? '블라인드' : '일반', new Date(r.timestamp).toLocaleString('ko-KR')]);
+        const csv = '\uFEFF' + [header, ...rows].map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = '2026_송년회_스톱워치_순위표.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSV 파일이 다운로드되었습니다.');
+      }
+
+      /* =========================================================================
+       *  이벤트 바인딩
+       * ========================================================================= */
+      el.btnOpenSettings.addEventListener('click', openSettingsDrawer);
+      el.btnCloseSettings.addEventListener('click', closeSettingsDrawer);
+      el.settingsBackdrop.addEventListener('click', closeSettingsDrawer);
+      el.btnFullscreen.addEventListener('click', toggleFullscreen);
+      el.btnQuickPng.addEventListener('click', downloadHighResPNG);
+      el.btnDownloadPng.addEventListener('click', downloadHighResPNG);
+      el.btnDownloadSvg.addEventListener('click', downloadSVG);
+
+      el.btnOpenGame.addEventListener('click', () => showAppView('game'));
+      el.btnDrawerToGame.addEventListener('click', () => showAppView('game'));
+      el.btnDrawerToRanking.addEventListener('click', () => showAppView('ranking'));
+      el.btnBackToQr.addEventListener('click', showQrView);
+
+      el.cfgUrl.addEventListener('input', () => {
+        state.qr.url = el.cfgUrl.value;
+        saveQrConfig();
+        renderBigQR();
+      });
+      el.btnFillCurrentUrl.addEventListener('click', () => {
+        el.cfgUrl.value = getBasePageUrl();
+        state.qr.url = el.cfgUrl.value;
+        saveQrConfig();
+        renderBigQR();
+        showToast('현재 페이지 주소가 게임 직행 링크로 반영되었습니다.');
+      });
+      el.cfgAutoGameLink.addEventListener('change', () => {
+        state.qr.autoGameLink = el.cfgAutoGameLink.checked;
+        saveQrConfig();
+        renderBigQR();
+      });
+      el.cfgSyncGameOpts.addEventListener('change', () => {
+        state.qr.syncGameOpts = el.cfgSyncGameOpts.checked;
+        saveQrConfig();
+        renderBigQR();
+      });
+      el.btnCopyQrUrl.addEventListener('click', () => {
+        const effectiveUrl = buildEffectiveQrUrl();
+        if (copyTextToClipboard(effectiveUrl)) {
+          showToast('실제 QR 연결 주소가 복사되었습니다.');
+        } else {
+          showToast('주소를 직접 선택해 복사해 주세요.');
+        }
+      });
+      el.btnTestGameLink.addEventListener('click', () => {
+        const route = parseRouteFromUrl(buildEffectiveQrUrl());
+        if (route.targetSec !== null) state.targetSec = route.targetSec;
+        if (route.mode !== null) state.mode = route.mode;
+        updateGameSettingsUI();
+        if (state.phase !== 'running') resetToIdle();
+        showAppView(route.shouldOpenGame ? route.initialTab : 'game');
+        showToast('QR 스캔 시 열리는 게임 화면 미리보기입니다.');
+      });
+      el.cfgTitle.addEventListener('input', () => { state.qr.title = el.cfgTitle.value; saveQrConfig(); renderBigQR(); });
+      el.cfgBadge.addEventListener('input', () => { state.qr.badge = el.cfgBadge.value; saveQrConfig(); renderBigQR(); });
+      el.cfgSize.addEventListener('input', () => { state.qr.scalePct = Number(el.cfgSize.value); saveQrConfig(); renderBigQR(); });
+      el.cfgMargin.addEventListener('change', () => { state.qr.margin = Number(el.cfgMargin.value); saveQrConfig(); renderBigQR(); });
+      el.cfgEcc.addEventListener('change', () => { state.qr.ecc = el.cfgEcc.value; saveQrConfig(); renderBigQR(); });
+
+      // 키보드 단축키: F(전체화면), Esc(설정 닫기), Space/Enter(게임 중 시작/정지)
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+
+        if (e.key === 'Escape') {
+          if (!el.settingsDrawer.classList.contains('drawer-closed')) closeSettingsDrawer();
+          if (!el.confirmModal.classList.contains('hidden')) el.confirmModal.classList.add('hidden');
+          if (isPseudoFullscreen) disablePseudoFullscreen();
+          return;
+        }
+        if (isTyping) return;
+
+        if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+          return;
+        }
+
+        const isAppVisible = !el.viewApp.classList.contains('hidden');
+        const isGameTab = !document.getElementById('tab-game').classList.contains('hidden');
+        if (isAppVisible && isGameTab && (e.code === 'Space' || e.code === 'Enter')) {
+          e.preventDefault();
+          handleMainAction();
+        }
+      });
+
+      el.tabBtns.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      el.soundMobile.addEventListener('click', toggleSound);
+      el.soundDesktop.addEventListener('click', toggleSound);
+
+      el.toggleGameSettingsBtn.addEventListener('click', () => {
+        const hidden = el.gameSettingsBody.classList.toggle('hidden');
+        el.settingsChevron.textContent = hidden ? '열기 ▼' : '접기 ▲';
+      });
+      el.presetBtns.forEach((btn) => btn.addEventListener('click', () => {
+        state.targetSec = parseFloat(btn.dataset.target);
+        el.customTargetInput.value = '';
+        updateGameSettingsUI();
+        if (state.phase !== 'running') resetToIdle();
+      }));
+      el.customTargetInput.addEventListener('change', () => {
+        const v = parseFloat(el.customTargetInput.value);
+        if (isNaN(v) || v < 1 || v > 60) { showToast('1.00 ~ 60.00초 사이로 입력해 주세요.'); return; }
+        state.targetSec = Number(v.toFixed(2));
+        updateGameSettingsUI();
+        if (state.phase !== 'running') resetToIdle();
+      });
+      el.modeBtns.forEach((btn) => btn.addEventListener('click', () => { state.mode = btn.dataset.mode; updateGameSettingsUI(); }));
+      el.pulseRingToggle.addEventListener('change', () => { state.pulseRing = el.pulseRingToggle.checked; });
+
+      el.mainActionBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); handleMainAction(); });
+
+      el.filterBtns.forEach((btn) => btn.addEventListener('click', () => {
+        state.activeFilter = btn.dataset.filter;
+        el.filterBtns.forEach((b) => {
+          b.className = b.dataset.filter === state.activeFilter
+            ? 'filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-gold-400 text-navy-950'
+            : 'filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-navy-950/70 text-warmwhite/80 border border-navy-600';
+        });
+        renderRanking();
+      }));
+      el.rankingSearch.addEventListener('input', () => { state.searchQuery = el.rankingSearch.value; renderRanking(); });
+      el.rankingTbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.del-row-btn');
+        if (!btn) return;
+        state.records = state.records.filter((r) => r.id !== btn.dataset.delId);
+        saveRecords(); renderRanking(); showToast('기록이 삭제되었습니다.');
+      });
+      el.loadSampleBtn.addEventListener('click', loadSampleRecords);
+      el.exportCsvBtn.addEventListener('click', exportCSV);
+      el.clearAllBtn.addEventListener('click', () => {
+        if (state.records.length === 0) { showToast('삭제할 기록이 없습니다.'); return; }
+        openConfirm('전체 기록 초기화', '저장된 모든 기록을 삭제할까요?', () => {
+          state.records = []; saveRecords(); renderRanking(); showToast('모든 기록이 초기화되었습니다.');
+        });
+      });
+      el.confirmCancelBtn.addEventListener('click', () => { el.confirmModal.classList.add('hidden'); state.pendingConfirmAction = null; });
+      el.confirmOkBtn.addEventListener('click', () => {
+        el.confirmModal.classList.add('hidden');
+        if (typeof state.pendingConfirmAction === 'function') state.pendingConfirmAction();
+        state.pendingConfirmAction = null;
+      });
+
+      /* =========================================================================
+       *  초기 실행
+       * ========================================================================= */
+      // QR 링크(?play=1, #game, #ranking 등)로 진입한 경우 해당 화면 및 게임 설정 자동 반영
+      const initialRoute = parseRouteFromUrl();
+      if (initialRoute.targetSec !== null) state.targetSec = initialRoute.targetSec;
+      if (initialRoute.mode !== null) state.mode = initialRoute.mode;
+
+      initTableDropdown();
+      updateSoundUI();
+      updateGameSettingsUI();
+      el.navRecordCount.textContent = String(state.records.length);
+
+      // QR 설정값 폼 동기화
+      el.cfgUrl.value = state.qr.url;
+      el.cfgAutoGameLink.checked = state.qr.autoGameLink;
+      el.cfgSyncGameOpts.checked = state.qr.syncGameOpts;
+      el.cfgTitle.value = state.qr.title;
+      el.cfgBadge.value = state.qr.badge;
+      el.cfgSize.value = String(state.qr.scalePct);
+      el.cfgMargin.value = String(state.qr.margin);
+      el.cfgEcc.value = state.qr.ecc;
+
+      if (!defaultUrlInfo.isFallback && !savedQrCfg.url) {
+        el.cfgUrlHint.textContent = '현재 배포된 페이지 주소가 게임 직행 링크(?play=1)로 자동 연결되었습니다.';
+      }
+
+      renderBigQR();
+
+      // ?play=1 또는 #game으로 접속했다면 거대 QR을 건너뛰고 바로 스톱워치 게임 화면 표시
+      if (initialRoute.shouldOpenGame) {
+        showAppView(initialRoute.initialTab);
+      }
+    })();
+  </script>
+</body>
+</html>
