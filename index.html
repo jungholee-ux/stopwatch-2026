@@ -439,21 +439,24 @@
             <label for="player-name" class="block text-xs font-bold text-gold-300 mb-1.5">성함 / 닉네임</label>
             <input id="player-name" type="text" maxlength="20" placeholder="예: 홍길동 (비우면 게스트)" class="w-full rounded-xl bg-navy-950/90 border border-gold-400/30 px-3 py-2.5 text-sm font-bold text-warmwhite placeholder-warmwhite/35 focus:outline-none focus:border-gold-400" />
           </div>
-          <div class="sm:col-span-3 flex items-center justify-between sm:justify-end pb-1">
-            <label class="inline-flex items-center gap-2 text-xs font-bold text-warmwhite/90 cursor-pointer select-none">
-              <input id="save-record-toggle" type="checkbox" checked class="w-4 h-4 rounded accent-gold-400 cursor-pointer" />
-              <span>순위표에 기록 저장</span>
-            </label>
+          <div class="sm:col-span-3 flex items-center justify-start sm:justify-end pb-1">
+            <!-- 기록 저장 옵션 고정 (참가자 변경 불가) -->
+            <input id="save-record-toggle" type="checkbox" checked disabled class="hidden" aria-hidden="true" />
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-bold text-emerald-300 whitespace-nowrap select-none">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              순위표 자동 저장 ON
+            </span>
           </div>
         </div>
 
-        <!-- 목표 시간 & 모드 설정 -->
-        <div class="glass-card rounded-2xl p-4 flex flex-col gap-3">
+        <!-- 목표 시간 & 모드 설정 (참가자 변경 방지를 위해 숨김 고정) -->
+        <div id="game-options-card" class="hidden glass-card rounded-2xl p-4 flex-col gap-3" aria-hidden="true">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <p class="text-xs font-bold text-gold-300 mb-1.5">목표 시간 선택</p>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" data-target="10.00" class="target-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-black bg-gold-400 text-navy-950 shadow">10.00초</button>
+                <button type="button" data-target="17.17" class="target-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-black bg-gold-400 text-navy-950 shadow">17.17초</button>
+                <button type="button" data-target="10.00" class="target-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-navy-950/80 border border-gold-400/25 text-warmwhite/85">10.00초</button>
                 <button type="button" data-target="7.77" class="target-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-navy-950/80 border border-gold-400/25 text-warmwhite/85">7.77초</button>
                 <button type="button" data-target="12.18" class="target-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-navy-950/80 border border-gold-400/25 text-warmwhite/85">12.18초</button>
                 <div class="inline-flex items-center gap-1 bg-navy-950/80 border border-gold-400/25 rounded-full px-2.5 py-1">
@@ -478,10 +481,10 @@
             <div class="flex items-center gap-2">
               <span class="text-xs text-warmwhite/70 font-medium">숫자 가림 시점:</span>
               <select id="blind-delay-select" class="rounded-lg bg-navy-950 border border-gold-400/25 px-2.5 py-1 text-xs font-bold text-gold-300 focus:outline-none">
-                <option value="3" selected>3초 후 가림 (권장)</option>
-                <option value="2">2초 후 가림</option>
+                <option value="0" selected>시작 즉시 가림 (기본)</option>
                 <option value="1">1초 후 가림</option>
-                <option value="0">시작 즉시 가림</option>
+                <option value="2">2초 후 가림</option>
+                <option value="3">3초 후 가림</option>
               </select>
             </div>
             <label class="inline-flex items-center gap-1.5 text-xs text-warmwhite/75 cursor-pointer select-none">
@@ -497,46 +500,11 @@
 
           <div class="text-center mb-2">
             <span class="text-xs font-bold text-gold-300/90 uppercase tracking-widest">TARGET TIME</span>
-            <p id="target-display-label" class="text-2xl sm:text-3xl font-black text-gold-300 tabular-nums mt-0.5">10.00초</p>
-          </div>
-
-          <div class="my-4 sm:my-6 w-full flex flex-col items-center justify-center min-h-[120px] sm:min-h-[150px]">
-            <div id="timer-display" class="font-mono font-black text-6xl sm:text-8xl tracking-tight text-warmwhite tabular-nums select-none transition-all duration-150">
-              0.00
-            </div>
-            <p id="timer-substatus" class="mt-2.5 text-xs sm:text-sm font-bold text-warmwhite/65">
-              준비 완료! 아래 버튼을 누르거나 스페이스바를 누르세요.
-            </p>
-          </div>
-
-          <!-- 거대 시작 / 멈추기 버튼 -->
-          <button id="hero-action-btn" type="button" class="hero-action-btn hero-btn-idle w-full max-w-sm py-5 sm:py-6 rounded-2xl text-2xl sm:text-3xl font-black tracking-wide cursor-pointer">
-            시작하기
-          </button>
-
-          <!-- 결과 카드 (멈춘 후 표시) -->
-          <div id="result-card" class="hidden fade-in w-full max-w-xl mt-6 rounded-2xl bg-navy-950/90 border border-gold-400/40 p-4 sm:p-5 text-center shadow-xl">
-            <div id="result-badge" class="inline-block px-3.5 py-1 rounded-full text-xs sm:text-sm font-black bg-gold-400 text-navy-950 mb-3">
-              결과 확인
-            </div>
-            <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-3">
-              <div class="rounded-xl bg-navy-900/90 border border-navy-700 p-2.5 sm:p-3">
-                <p class="text-[11px] font-bold text-warmwhite/55">내 기록</p>
-                <p id="res-actual" class="text-base sm:text-xl font-black font-mono text-warmwhite tabular-nums mt-0.5">-</p>
-              </div>
-              <div class="rounded-xl bg-navy-900/90 border border-navy-700 p-2.5 sm:p-3">
-                <p class="text-[11px] font-bold text-warmwhite/55">오차</p>
-                <p id="res-diff" class="text-base sm:text-xl font-black font-mono text-gold-300 tabular-nums mt-0.5">-</p>
-              </div>
-              <div class="rounded-xl bg-navy-900/90 border border-navy-700 p-2.5 sm:p-3">
-                <p class="text-[11px] font-bold text-warmwhite/55">실시간 순위</p>
-                <p id="res-rank" class="text-base sm:text-xl font-black text-emerald-300 tabular-nums mt-0.5">-</p>
-              </div>
-            </div>
-            <p id="res-save-notice" class="text-xs text-warmwhite/70 mb-3"></p>
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <button id="btn-retry-game" type="button" class="game-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-gold-400 text-navy-950">다시 도전</button>
-              <button id="btn-go-ranking" type="button" class="game-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy-800 border border-gold-400/35 text-gold-300">실시간 전광판 보기</button>
+            <p id="target-display-label" class="text-2xl sm:text-3xl font-black text-gold-300 tabular-nums mt-0.5">17.17초</p>
+            <div class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-navy-950/80 border border-gold-400/25 text-[11px] font-bold text-warmwhite/80 select-none">
+              <span class="text-gold-300">블라인드 모드</span>
+              <span class="text-warmwhite/35">·</span>
+              <span>시작 즉시 숫자 가림</span>
             </div>
           </div>
         </div>
@@ -595,6 +563,7 @@
         <div id="ranking-filter-card" class="glass-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
             <button type="button" data-filter="all" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-gold-400 text-navy-950">전체</button>
+            <button type="button" data-filter="17.17" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-navy-950/70 text-warmwhite/80 border border-navy-600">17.17초</button>
             <button type="button" data-filter="10.00" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-navy-950/70 text-warmwhite/80 border border-navy-600">10.00초</button>
             <button type="button" data-filter="7.77" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-navy-950/70 text-warmwhite/80 border border-navy-600">7.77초</button>
             <button type="button" data-filter="12.18" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-navy-950/70 text-warmwhite/80 border border-navy-600">12.18초</button>
@@ -1117,6 +1086,11 @@
       const DEFAULT_GITHUB_URL = 'https://jungholee-ux.github.io/stopwatch-2026/';
       const DEFAULT_FIREBASE_URL = 'https://telcom-699eb-default-rtdb.asia-southeast1.firebasedatabase.app';
       const POLL_INTERVAL_MS = 3000;
+      // 참가자 옵션 변경 잠금 (true: 17.17초 · 블라인드 · 시작 즉시 가림 · 자동 저장 고정)
+      const LOCKED_GAME_OPTIONS = true;
+      const LOCKED_TARGET_SEC = 17.17;
+      const LOCKED_MODE = 'blind';
+      const LOCKED_BLIND_DELAY_SEC = 0;
 
       // Firebase RTDB 기본 URL 정규화 (끝 슬래시 및 /records.json 제거, https 검증)
       function normalizeFirebaseUrl(raw) {
@@ -1205,9 +1179,9 @@
         activeAttemptId: null,
         isBoardMode: false,
         phase: 'idle', // idle | running | stopped
-        targetSec: 10.00,
+        targetSec: 17.17,
         mode: 'blind', // blind | normal
-        blindDelaySec: 3,
+        blindDelaySec: 0,
         pulseRing: false,
         startTimeMs: 0,
         rafId: null,
@@ -1534,7 +1508,7 @@
           const u = new URL(raw);
           if (state.qr.autoGameLink) {
             u.searchParams.set('play', '1');
-            if (state.qr.syncGameOpts) {
+            if (state.qr.syncGameOpts && !LOCKED_GAME_OPTIONS) {
               u.searchParams.set('target', state.targetSec.toFixed(2));
               u.searchParams.set('mode', state.mode);
             }
@@ -1835,7 +1809,7 @@
           id: String(rec.id || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
           table: String(rec.table || '운영진/기타').slice(0, 24),
           name: String(rec.name || '게스트').slice(0, 24),
-          targetSec: Number.isFinite(targetSec) ? Number(targetSec.toFixed(2)) : 10.00,
+          targetSec: Number.isFinite(targetSec) ? Number(targetSec.toFixed(2)) : 17.17,
           actualSec: Number.isFinite(actualSec) ? Number(actualSec.toFixed(3)) : 0,
           diffMs: Number.isFinite(diffMs) ? Math.round(diffMs) : 0,
           absDiffMs: Number.isFinite(absDiffMs) ? Math.round(absDiffMs) : Math.abs(Math.round(diffMs || 0)),
@@ -2076,6 +2050,11 @@
       }
 
       function setTargetTime(sec) {
+        if (LOCKED_GAME_OPTIONS) {
+          state.targetSec = LOCKED_TARGET_SEC;
+          el.targetDisplayLabel.textContent = `${LOCKED_TARGET_SEC.toFixed(2)}초`;
+          return;
+        }
         const parsed = Number(sec);
         if (!Number.isFinite(parsed) || parsed < 1 || parsed > 60) {
           showToast('목표 시간은 1초~60초 사이로 입력해 주세요.');
@@ -2094,6 +2073,10 @@
       }
 
       function setGameMode(mode) {
+        if (LOCKED_GAME_OPTIONS) {
+          state.mode = LOCKED_MODE;
+          return;
+        }
         state.mode = mode === 'normal' ? 'normal' : 'blind';
         if (state.mode === 'blind') {
           el.modeBlindBtn.className = 'px-3 py-1 rounded-full text-xs font-black bg-gold-400 text-navy-950 transition';
@@ -2132,6 +2115,13 @@
         el.heroActionBtn.textContent = '멈추기!';
         el.heroActionBtn.className = 'hero-action-btn hero-btn-running w-full max-w-sm py-5 sm:py-6 rounded-2xl text-2xl sm:text-3xl font-black tracking-wide cursor-pointer';
         el.timerSubstatus.textContent = `${state.targetSec.toFixed(2)}초에 맞춰 멈추세요!`;
+        // 시작 즉시 가림 모드일 때 첫 프레임 숫자 깜빡임 방지
+        if (state.mode === 'blind' && state.blindDelaySec === 0) {
+          el.timerDisplay.textContent = '?.??';
+          el.timerDisplay.className = 'font-mono font-black text-6xl sm:text-8xl tracking-widest text-gold-300/80 tabular-nums select-none';
+          el.timerSubstatus.textContent = '마음속으로 세고 있습니다... 지금이라고 느낄 때 멈추세요!';
+          if (state.pulseRing) el.timerRing.classList.add('timer-pulse-active');
+        }
 
         const tick = () => {
           if (state.phase !== 'running') return;
@@ -2189,7 +2179,7 @@
         el.heroActionBtn.className = 'hero-action-btn hero-btn-idle w-full max-w-sm py-5 sm:py-6 rounded-2xl text-2xl sm:text-3xl font-black tracking-wide cursor-pointer';
 
         let rankText = '연습 모드';
-        if (el.saveRecordToggle.checked) {
+        if (LOCKED_GAME_OPTIONS || el.saveRecordToggle.checked) {
           const table = el.playerTable.value;
           const name = el.playerName.value.trim() || '게스트';
           const newRec = {
@@ -2373,7 +2363,7 @@
       async function loadSampleRecords() {
         const now = Date.now();
         const samples = [
-          { id: `s1_${now}`, table: '1번 테이블', name: '김한밝', targetSec: 10.00, actualSec: 10.012, diffMs: 12, absDiffMs: 12, mode: 'blind', timestamp: now - 50000, isSample: true },
+          { id: `s1_${now}`, table: '1번 테이블', name: '김한밝', targetSec: 17.17, actualSec: 17.182, diffMs: 12, absDiffMs: 12, mode: 'blind', timestamp: now - 50000, isSample: true },
           { id: `s2_${now}`, table: '7번 테이블', name: '남주하', targetSec: 7.77, actualSec: 7.746, diffMs: -24, absDiffMs: 24, mode: 'normal', timestamp: now - 40000, isSample: true },
           { id: `s3_${now}`, table: '12번 테이블', name: '장한결', targetSec: 12.18, actualSec: 12.242, diffMs: 62, absDiffMs: 62, mode: 'blind', timestamp: now - 30000, isSample: true }
         ];
@@ -2476,8 +2466,10 @@
       el.btnCopyTargetUrl.addEventListener('click', () => copyTextSafe(buildEncodedQrUrl()));
       el.btnTestTargetUrl.addEventListener('click', () => {
         const route = parseRouteFromUrl(buildEncodedQrUrl());
-        if (route.targetSec) setTargetTime(route.targetSec);
-        if (route.mode) setGameMode(route.mode);
+        if (!LOCKED_GAME_OPTIONS) {
+          if (route.targetSec) setTargetTime(route.targetSec);
+          if (route.mode) setGameMode(route.mode);
+        }
         showAppView(route.shouldOpenGame ? route.initialTab : 'game');
         showToast('QR 스캔 시 열리는 화면 미리보기입니다.');
       });
@@ -2605,8 +2597,22 @@
       el.applyCustomTarget.addEventListener('click', () => setTargetTime(el.customTargetInput.value));
       el.modeBlindBtn.addEventListener('click', () => setGameMode('blind'));
       el.modeNormalBtn.addEventListener('click', () => setGameMode('normal'));
-      el.blindDelaySelect.addEventListener('change', () => { state.blindDelaySec = Number(el.blindDelaySelect.value); });
-      el.pulseRingToggle.addEventListener('change', () => { state.pulseRing = el.pulseRingToggle.checked; });
+      el.blindDelaySelect.addEventListener('change', () => {
+        if (LOCKED_GAME_OPTIONS) {
+          state.blindDelaySec = LOCKED_BLIND_DELAY_SEC;
+          el.blindDelaySelect.value = String(LOCKED_BLIND_DELAY_SEC);
+          return;
+        }
+        state.blindDelaySec = Number(el.blindDelaySelect.value);
+      });
+      el.pulseRingToggle.addEventListener('change', () => {
+        if (LOCKED_GAME_OPTIONS) {
+          state.pulseRing = false;
+          el.pulseRingToggle.checked = false;
+          return;
+        }
+        state.pulseRing = el.pulseRingToggle.checked;
+      });
       el.heroActionBtn.addEventListener('click', handleHeroAction);
       el.playerTable.addEventListener('change', savePlayerInfo);
       el.playerName.addEventListener('change', savePlayerInfo);
@@ -2747,11 +2753,23 @@
        *  초기화 실행
        * ========================================================================= */
       const initialRoute = parseRouteFromUrl();
-      if (initialRoute.targetSec) setTargetTime(initialRoute.targetSec);
-      if (initialRoute.mode) setGameMode(initialRoute.mode);
+      if (LOCKED_GAME_OPTIONS) {
+        state.targetSec = LOCKED_TARGET_SEC;
+        state.mode = LOCKED_MODE;
+        state.blindDelaySec = LOCKED_BLIND_DELAY_SEC;
+        state.pulseRing = false;
+      } else {
+        if (initialRoute.targetSec) setTargetTime(initialRoute.targetSec);
+        if (initialRoute.mode) setGameMode(initialRoute.mode);
+      }
 
       if (savedPlayer.table) el.playerTable.value = savedPlayer.table;
       if (savedPlayer.name) el.playerName.value = savedPlayer.name;
+      // 기본 게임 설정값 UI 동기화 (새로고침 시 브라우저 폼 캐시 방지)
+      el.saveRecordToggle.checked = true;
+      el.pulseRingToggle.checked = state.pulseRing;
+      el.blindDelaySelect.value = String(state.blindDelaySec);
+      el.targetDisplayLabel.textContent = `${state.targetSec.toFixed(2)}초`;
       el.soundLabel.textContent = state.soundEnabled ? '소리 ON' : '소리 OFF';
       el.navRecordCount.textContent = String(state.records.length);
 
